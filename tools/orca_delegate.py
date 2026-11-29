@@ -31,6 +31,10 @@ def orca(args):
     return r.stdout
 
 def main():
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument('--to', required=True, help='하위 워크스페이스 이름')
     ap.add_argument('--title', required=True)
