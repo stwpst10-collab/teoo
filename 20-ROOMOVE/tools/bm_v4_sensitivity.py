@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""BM v4 민감도·흑자 조건 계산 (엑셀로 다시 계산해 json으로 저장)
+"""BM v5 민감도·흑자 조건 계산 (엑셀로 다시 계산해 json으로 저장). 파일 이름은 v4 그대로
+
+2026-12-03 v5: 흑자 조건 4개(확보비·매니저·수수료율·고정 인력), SOM 상한 반영, 반복·커머스 가정 추가
 
 build_bm_3y_v4.py가 만든 사본(xlsx)과 이름표(json)를 받아, 가정을 바꿔 가며 '계산' 시트 값을 읽는다.
 원본 엑셀은 건드리지 않는다(사본만 열고 닫음, 이 스크립트가 띄운 Excel만 종료).
@@ -92,10 +94,12 @@ try:
         ('cs_use', 'c', "'일정 전체 관리' 결제 비율"), ('cs_price', 'c', "'일정 전체 관리' 이용료"),
         ('cpc', 'c', '유료 방문 1회당 광고비'), ('paid', 'y', '자체 유입 중 유료 광고 비중'),
         ('c3', 'c', '일정표 → 업체 예약 전환'), ('vg', 'c', '방문 수 월 성장률'),
-        ('cl_take', 'c', '입주청소 수수료율'), ('pt_take', 'c', '부분 시공 수수료율'), ('pt_use', 'c', '부분 시공 이용률'),
+        ('cl_take', 'y', '입주청소 수수료율'), ('pt_take', 'y', '부분 시공 수수료율'), ('pt_use', 'c', '부분 시공 이용률'),
         ('ac_use', 'c', '에어컨 설치 이용률'), ('net_fee', 'c', '인터넷 가입 연결 몫'), ('net_use', 'c', '인터넷 가입 연결 이용률'),
         ('mg_conv', 'c', '관리 연결 전환율'), ('mb_price', 'c', '관리 업체 월 멤버십'), ('mvs_price', 'c', '이사 업체 월 구독'),
         ('buy', 'c', '커머스 연결 주문 비율'), ('mg_cost', 'c', '매니저 1명 월 비용'), ('hc_cost', 'c', '고정 인력 1명 월 비용'),
+        ('hc', 'y', '고정 인력 수'), ('care_rate', 'c', '설비·하자 보수 재연결 비율'), ('rent_rate', 'c', '렌탈 연결 비율'),
+        ('rb_rate', 'c', '커머스 재구매 비율'), ('mg_churn', 'c', '관리 고객 월 이탈률'),
     ]
     tornado = []
     for key, kind, label in T:
@@ -117,9 +121,10 @@ try:
 
     # 2) 흑자 조건: 흑자 조건 값(B열)을 기본안에 하나씩 옮김
     groups = [
-        ('조건 1. 제휴 채널 3년 차 80%(제휴처 96곳)', ['pshare', 'partners']),
-        ('조건 2. 유료 광고 비중 25%(자체 유입 1건 확보비 절반)', ['paid']),
-        ('조건 3. 매니저 1명 월 처리 3년 차 80건(자동화 포함)', ['mgcap']),
+        ('조건 1. 확보비: 제휴 80%(제휴처 36곳) + 유료 광고 비중 25%', ['pshare', 'partners', 'paid']),
+        ('조건 2. 매니저 1명 월 처리 3년 차 80건(자동화 포함)', ['mgcap']),
+        ('조건 3. 업체 수수료율: 입주청소 20%(보도 범위 하단), 부분 시공 5%(조사 범위 상단), 2년 차부터', ['cl_take', 'pt_take']),
+        ('조건 4. 고정 인력 3년 차까지 4명 유지', ['hc']),
     ]
     conds = [dict(label='기본안', **base, note='지금 근거로 둔 값')]
     for label, keys in groups:
@@ -128,14 +133,16 @@ try:
         calc(); conds.append(dict(label=label + '만', **snap('A'), note='나머지는 기본안'))
         for k in keys: sety(k, orig[k])
     calc()
-    pair = [('조건 1 + 2', ['pshare', 'partners', 'paid']), ('조건 1 + 3', ['pshare', 'partners', 'mgcap']), ('조건 2 + 3', ['paid', 'mgcap'])]
+    pair = [('조건 1 + 2', ['pshare', 'partners', 'paid', 'mgcap']), ('조건 1 + 2 + 3', ['pshare', 'partners', 'paid', 'mgcap', 'cl_take', 'pt_take']),
+            ('조건 1 + 2 + 4', ['pshare', 'partners', 'paid', 'mgcap', 'hc']), ('조건 2 + 3 + 4', ['mgcap', 'cl_take', 'pt_take', 'hc']),
+            ('조건 1 + 3 + 4', ['pshare', 'partners', 'paid', 'cl_take', 'pt_take', 'hc'])]
     for label, keys in pair:
         orig = {k: gety(k) for k in keys}
         for k in keys: sety(k, gety(k, 'B'))
         calc(); conds.append(dict(label=label, **snap('A'), note=''))
         for k in keys: sety(k, orig[k])
     calc()
-    conds.append(dict(label='세 조건 모두(= 흑자 조건 시나리오)', **snap('B'), note=''))
+    conds.append(dict(label='네 조건 모두(= 흑자 조건 시나리오)', **snap('B'), note=''))
 
     # 3) 격자: 3년 차 제휴 비중 × 매니저 실효 처리 건수
     autos = gety('auto')
@@ -148,12 +155,12 @@ try:
         line = []
         for cap in cols_cap:
             sety('pshare', [o_ps[0], o_ps[1], ps])
-            sety('partners', [o_pa[0], o_pa[1], round(24 * (ps / (1 - ps)))])
+            sety('partners', [o_pa[0], o_pa[1], round(24 * ps / 0.5)])
             sety('mgcap', [o_mc[0], o_mc[1], cap * (1 - a3)])
             calc(); line.append(val('op') / EOK)
         vals.append(line)
     sety('pshare', o_ps); sety('partners', o_pa); sety('mgcap', o_mc); calc()
-    grid = {'title': '3년 차 영업이익(억): 제휴 채널 비중 × 매니저 1명 월 처리 건수(자동화 포함 실효값). 제휴처 수는 제휴 이사에 비례',
+    grid = {'title': '3년 차 영업이익(억): 제휴 채널 비중 × 매니저 1명 월 처리 건수(자동화 포함 실효값). 제휴처 수는 제휴 이사에 비례(이사 건수는 SOM 상한)',
             'corner': '제휴 비중 \\ 매니저 월 처리', 'cols': [f'{c}건' for c in cols_cap], 'rows': [f'{int(p * 100)}%' for p in rows_ps], 'vals': vals}
 
     rt(lambda: wb.Close(False))
