@@ -26,6 +26,9 @@
 2026-12-03 밤 사용자 지시("다른 ppt 장도 바꿔 달라"): 이사 때 맞추는 일을 덱 전체에서 같은 6가지(인테리어 시공·입주청소·이사·인터넷 설치·에어컨 설치·가구·가전 배송·설치)로.
   표지·구분 장 부제, 6장 인테리어 플랫폼 줄(집닥·오늘의집 시공, 근거: 경쟁사 조사 11-25·인테리어 시공 수수료 11-29), 8장 부제, 10장 '여섯 곳', 16장 차별점·자동 범위,
   18장 '지금' 카드에 인테리어 부분 시공·인터넷 설치(확장 단계 아님), 20장 ROOMOVE 줄, 22~23장 칸 이름(이사·인테리어 연결, 인터넷 설치·가입), 26장, 부록
+2026-12-03 밤 사용자 지시(주거 라이프사이클 순환 도식): 20장 수미상관 다음 21장에 팀 덱 SPACE CYCLE 순환 도식(설문 5개 숫자·출처 그대로)을 다시 그리고
+  단계마다 ROOMOVE가 하는 일과 여는 조건(지금 / ① 관리 / ② 커머스·인테리어 / ③ 다음 이사 / 매물·보험은 숫자 확인 뒤, 연하게)을 얹음.
+  18장 ③·OPTION, 20장 ROOMOVE 줄, 26장 맺음, 04 구분 장 제목을 '다음 이사'에서 끝나지 않고 다시 집 구하기까지 한 바퀴로 맞춤(30장)
 사용: python build_ir_deck_v3.py [원본 v2.pptx] [출력 v3.pptx]"""
 import sys, copy, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -69,12 +72,16 @@ for sid in list(ids):
 
 # ── 헬퍼 ──
 # 부록 '장' 칸은 28장 판 번호로 적고 여기서 29장 판 번호로 바꾼다(2026-12-03 밤: 5장 업계 강자 추가, 옛 9장 법·집 정보 삭제, 20장 수미상관 추가)
-PG = {n: (n if n <= 4 else n + 1 if n <= 8 else n if n <= 19 else n + 1) for n in range(1, 29)}
+# 2026-12-03 밤: 21장 주거 한 바퀴(순환 도식) 추가로 29장 판 21장 이후는 +1 → 30장 판
+_P29 = {n: (n if n <= 4 else n + 1 if n <= 8 else n if n <= 19 else n + 1) for n in range(1, 29)}
+_P30 = lambda m: m if m <= 20 else m + 1
+PG = {n: _P30(m) for n, m in _P29.items()}
 
 
 def pg(t):
     """구분 장 없이 매긴 장 번호(2~19)를 구분 장을 넣은 실제 번호로 바꾼다. 예: '7·10·11' → '9·13·14'."""
-    return '·'.join(str(PG.get(int(x), x)) if x.isdigit() else x.lstrip('#') for x in t.split('·'))   # '#n'은 이미 새 번호
+    return '·'.join(str(PG.get(int(x), x)) if x.isdigit() else str(_P30(int(x.lstrip('#')))) if x.startswith('#') else x.lstrip('=')
+                    for x in t.split('·'))   # '#n'은 29장 판 번호, '=n'은 30장 판(실제) 번호
 
 
 def divider(no, title, sub):
@@ -330,7 +337,7 @@ INCUMBENTS = [  # (회사, 원래 본업, 넓힌 순서)
     ('LG전자', '가전 제조·판매', ["'23.7  가전 구독·관리", "'24.8  3D 홈뷰 평면도", "'24.12  외부 연결 개방"]),
     ('직방', '매물 정보', ["'18.4  시세 정보 인수", "'21.6  아파트 중개", "'22.7  스마트홈 기기 인수"]),
 ]
-US_ROW = ('ROOMOVE', '이사 일정 조율', ['지금  인테리어부터 설치까지 이사 일정 조율', '①  입주 1년 관리 연결', '②  커머스 제휴', '③  다음 이사'])
+US_ROW = ('ROOMOVE', '이사 일정 조율', ['지금  인테리어부터 설치까지 이사 일정 조율', '①  입주 1년 관리 연결', '②  커머스 제휴', '③  다음 이사, 집 구하기·매매까지'])
 INC_SRC = ('출처: 버킷플레이스·직방 감사보고서(DART), 삼성물산·LG전자 발표, 바이라인네트워크(2026.10)·지디넷(2026.7)·CEO스코어데일리(2025.9·2026.11)·쿠키뉴스(2026.6)·'
            '한국경제(2026.5·7)·머니투데이(2026.8)·토요경제(2026.11)·뉴데일리(2026.1)·아시아경제(2025.5). 회사 묶음은 당사 정리')
 
@@ -365,9 +372,88 @@ def s03b_incumbents():
 def s14b_bookend():
     s = content('EXPANSION · 같은 곳으로', '저희도 집 전체로 갑니다. 출발점이 이사 일정일 뿐입니다',
                 '다른 회사는 자기 상품에서 시작하고, ROOMOVE는 인테리어부터 설치까지 여섯 업체의 일정에서 시작합니다',
-                INC_SRC + '. ROOMOVE 줄은 18장 로드맵(① 이후는 가설)')
+                INC_SRC + '. ROOMOVE 줄은 18장·21장(① 이후는 가설)')
     inc_grid(s, INCUMBENTS + [US_ROW], 1.86, 0.34, 0.06, dim=True)
     bar_msg(s, 4.42, '차이: 자기 상품을 파는 게 아니라, 새집에 놓아 본 배치대로 어느 회사 업체든 일정을 맞춰 연결합니다', DARK, WHITE, 10)
+
+
+# ════════════════ 21. 주거 한 바퀴: 팀 덱 순환 도식(v2 10장 SPACE CYCLE) 위에 확장 단계 (사용자 2026-12-03) ════════════════
+# 설문 숫자·출처는 v2 10장 그대로. 순환 선·사람 아이콘은 v2에서 배경 그림이라 도형으로 다시 그림. 단계·게이트는 18장 로드맵(ROADMAP·GATES·OPTION)과 같은 값
+CYCLE = [  # (단계, 설문 문장, 10명 중, 비율)
+    ('집 구하기', '“조건을 다 갖춘 집은 찾기 매우 어렵다”', '10명 중 9명', '87.6%가 동의'),
+    ('이사·입주', '“이사 준비 과정이 복잡하고 어렵다”', '10명 중 8명', '80.9%가 동의'),
+    ('짐이 늘 때', '지금 집의 불편한 점은 수납 부족', '10명 중 4명', '42.4%가 선택'),
+    ('바꾸고 싶을 때', '“나만을 위한 공간을 만들고 싶다”', '10명 중 8명', '81.5%가 동의'),
+]
+CYCLE_NEXT = ('다음 이사', '“다른 집·지역으로 다시 이사할 것”', '10명 중 7명', '65.7%가 응답')
+CYCLE_US = [  # 단계별 ROOMOVE (언제 여는지, 하는 일, 설명, 표시: now / next / later)
+    ('숫자 확인 뒤 · 3년 뒤', '매물 연결, 보험', '매매·전월세 매물은 중개사 제휴, 보험은 대리점 제휴로 연결합니다. 직접 중개는 하지 않습니다', 'later'),
+    ('지금 · 수도권 10~15가구', '이사 일정 자동 조율', '인테리어 부분 시공, 청소, 이사, 인터넷, 에어컨, 가구 배송 날짜를 맞추고 새집 배치를 미리 놓아 봅니다', 'now'),
+    ('② · 관리 고객이 다시 찾으면', '가구·가전 커머스', '판매사 제휴로 시작합니다. 새집 배치에 맞는 제품을 고르고 배송과 설치 날짜를 잡습니다', 'next'),
+    ('② · 커머스와 함께 엽니다', '인테리어, 리모델링 연결', '바꾸고 싶은 공간을 새집 배치도 위에서 정하고 시공 업체와 날짜를 연결합니다', 'next'),
+]
+CYCLE_CARE = ('① · 이사 1건에 돈이 남으면', '입주 직후부터 관리 연결',
+              '세척, 필터, 방역, 점검 업체를 다시 연결합니다. 업체가 매달 내는 멤버십이 반복매출입니다')
+CYCLE_NEXT_US = ('③ · 2년 차에도 남아 있으면', '만기 알림, 다음 이사', '계약 만기 3~6개월 전에 알리고 다음 이사 일정을 다시 맞춥니다')
+CYCLE_SRC = ('출처: 87.6%·80.9%·65.7% 엠브레인 이사 인식 조사(2019.12, 이사 경험자 1,000명) · 42.4% 한국주거학회 논문 설문(2026, 중복응답) · '
+             '81.5% 엠브레인 홈인테리어 인식 조사(2025, 1,000명). ‘10명 중 몇 명’은 응답 비율을 반올림한 값. 도식은 팀 덱 SPACE CYCLE. '
+             'ROOMOVE 단계와 여는 조건은 18장 로드맵(지금 외에는 가설, 조건은 당사 설계)')
+
+
+def s20b_cycle():
+    s = content('EXPANSION · 주거 한 바퀴', '이사에서 시작해, 집에 쓰는 돈을 한 단계씩 가져옵니다',
+                '고객이 고민하는 다섯 때마다 할 일을 정해 두고, 앞 단계 숫자를 확인한 뒤 다음 단계를 엽니다', CYCLE_SRC)
+    xl, xr = 0.5, 9.5                          # 순환 선 왼쪽·오른쪽
+    n = len(CYCLE); cx0 = 0.68; cw = (9.32 - cx0) / n; gap = 0.1
+    ty, by = 1.74, 4.0                         # 위 선(단계 이름)·아래 선(다음 이사)
+    lc, lw = ACC, 1.5
+    line(s, xl, ty, xr, ty, lc, lw); line(s, xr, ty, xr, by, lc, lw)
+    line(s, xr, by, xl, by, lc, lw); line(s, xl, by, xl, ty, lc, lw)
+    def arrow(x, y, rot):
+        a = box(s, x - 0.06, y - 0.06, 0.12, 0.12, lc, MSO_SHAPE.ISOSCELES_TRIANGLE); a.rotation = rot
+    arrow(xr, 2.9, 180); arrow(xl, 2.9, 0); arrow(7.3, by, 270); arrow(2.7, by, 270)
+    for i, (st, q, k, pct) in enumerate(CYCLE):
+        x = cx0 + i * cw; pw = 1.41
+        if i: arrow(x - 0.02, ty, 90)
+        box(s, x + (cw - pw) / 2, ty - 0.15, pw, 0.3, INK, MSO_SHAPE.ROUNDED_RECTANGLE).adjustments[0] = 0.5
+        text(s, x + (cw - pw) / 2, ty - 0.15, pw, 0.3, st, 10, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+        text(s, x, 1.95, cw, 0.15, q, 6.5, False, SUB, PP_ALIGN.CENTER)
+        text(s, x, 2.1, cw / 2 + 0.12, 0.2, k, 10, True, INK, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE)
+        text(s, x + cw / 2 + 0.18, 2.1, cw / 2 - 0.2, 0.2, pct, 7, False, MUTE, anchor=MSO_ANCHOR.MIDDLE)
+    # 단계별 ROOMOVE 카드
+    cy, ch = 2.34, 0.8
+    for i, (when, what, desc, kind) in enumerate(CYCLE_US):
+        x = cx0 + i * cw + gap / 2; w = cw - gap
+        if kind == 'now': fill, tc, wc, dc, ln = ACC, WHITE, LAV, LAV, None
+        elif kind == 'next': fill, tc, wc, dc, ln = LAV, ACC, ACC, SUB, None
+        else: fill, tc, wc, dc, ln = WHITE, MUTE, MUTE, MUTE, GREY1
+        box(s, x, cy, w, ch, fill, line=ln, dash=ln is not None)
+        text(s, x + 0.09, cy + 0.06, w - 0.18, 0.14, when, 6.5, True, wc)
+        text(s, x + 0.09, cy + 0.21, w - 0.18, 0.2, what, 9.5, True, tc)
+        text(s, x + 0.09, cy + 0.43, w - 0.18, 0.4, desc, 6.5, False, dc, spacing=1.0)
+    # ① 관리: 입주 직후부터 사는 동안 내내(이사·입주 칸 가운데 ~ 바꾸고 싶을 때 칸 끝)
+    x1 = cx0 + 1.5 * cw; x2 = cx0 + 4 * cw - gap / 2; y1, h1 = 3.2, 0.32
+    box(s, x1, y1, x2 - x1, h1, LAV, line=ACC, lw=1)
+    text(s, x1 + 0.1, y1, 1.45, h1, CYCLE_CARE[0], 6.5, True, ACC, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x1 + 1.5, y1, 1.6, h1, CYCLE_CARE[1], 9, True, ACC, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x1 + 3.1, y1, x2 - x1 - 3.18, h1, CYCLE_CARE[2], 6.5, False, SUB, anchor=MSO_ANCHOR.MIDDLE, spacing=1.0)
+    # 가운데 문장
+    text(s, xl + 0.2, 3.56, xr - xl - 0.4, 0.22, '이사에서 시작해, 집을 구할 때부터 다시 이사할 때까지 한 바퀴를 모두 맡습니다',
+         10.5, True, INK, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    # 아래: 다음 이사
+    st, q, k, pct = CYCLE_NEXT; pw = 1.41; px = 5.0 - pw / 2
+    box(s, px, by - 0.15, pw, 0.3, INK, MSO_SHAPE.ROUNDED_RECTANGLE).adjustments[0] = 0.5
+    text(s, px, by - 0.15, pw, 0.3, st, 10, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    text(s, 0.68, 4.2, 2.3, 0.2, q, 7, False, SUB, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE)
+    text(s, 3.05, 4.2, 0.9, 0.2, k, 10, True, INK, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 3.95, 4.2, 0.8, 0.2, pct, 7, False, MUTE, anchor=MSO_ANCHOR.MIDDLE)
+    when, what, desc = CYCLE_NEXT_US; x, w, y = 5.0 + 0.05, 9.32 - 5.05, 4.13
+    box(s, x, y, w, 0.5, LAV)
+    text(s, x + 0.1, y + 0.05, 1.7, 0.16, when, 6.5, True, ACC)
+    text(s, x + 0.1, y + 0.22, 1.7, 0.22, what, 9.5, True, ACC)
+    text(s, x + 1.85, y, w - 1.95, 0.5, desc, 6.5, False, SUB, anchor=MSO_ANCHOR.MIDDLE, spacing=1.0)
+    # 다음 이사 → 다시 집 구하기(왼쪽 선 위로)
+    text(s, 0.68, 4.45, 4.1, 0.16, '다음 이사는 다시 집 구하기로 이어집니다', 6.5, True, ACC, PP_ALIGN.RIGHT)
 
 
 # ════════════════════════ 7~9. 왜 이사부터 (근거: 리서치/왜 이사부터 논리·보강 2026-12-03) ════════════════════════
@@ -715,12 +801,12 @@ ROADMAP = [  # (단계, 이름, 하는 일, 장면 시작·끝 칸, 표시)
      (0, 1), 'now'),
     ('다음 ① · 반복매출 시작', '입주 1년 관리 연결', '에어컨·가전 세척, 필터, 방역, 점검을 이미 있는 청소·세척·점검 업체에 다시 연결. 업체는 월정액 멤버십을 냄',
      (2, 3), 'next'),
-    ('이어서 ③', '다음 이사', '계약 만기일에 맞춰 다음 이사를 먼저 안내(매물 중개는 하지 않음)', (4, 4), 'next'),
+    ('이어서 ③ · 다시 집 구하기로', '다음 이사', '만기에 맞춰 다음 이사를 먼저 안내하고, 다음 집 매물은 중개사 제휴로 연결(직접 중개 안 함)', (4, 4), 'next'),
 ]
 COMMERCE = ('그다음 ② · 커머스는 제휴로만', '어디서 사든 이삿날에 맞춰 배송과 설치를 예약. 재고와 창고 없이 시작')
 CHANNEL = '건설사, 관리회사, 중개사는 고객을 데려오는 통로입니다. 매출은 업체 멤버십과 연결 수수료에서 받습니다'
 GATES = ['이사 1건에 남는 돈', '6개월 안 재문의', '12개월 안 재구매', '2년 차에도 유지', '커머스 제휴 연결 주문 수']
-OPTION = '보험과 매물은 3년 뒤에 봅니다. 위 단계 숫자와 대리점·중개사 제휴 조건을 확인한 뒤 엽니다(지금 매출 숫자 없음)'
+OPTION = '다음 이사가 다시 집 구하기로 이어져 한 바퀴가 됩니다(21장). 매물과 보험은 3년 뒤, 위 숫자와 제휴 조건을 확인한 뒤 엽니다'
 
 
 def s13_roadmap():
@@ -908,8 +994,8 @@ def s19_close():
         text(s, x + 0.15, 2.96, pw - 0.3, 0.28, t, 8.5, True, ACC, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
     box(s, L, 3.52, W, 1.25, DARK)
     text(s, L, 3.6, W, 0.22, 'ROOMOVE', 9, True, GREY1, PP_ALIGN.CENTER)
-    text(s, L, 3.82, W, 0.5, '새집에 놓아 본 그대로 옮기고, 사는 동안의 관리까지', 20, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    text(s, L, 4.34, W, 0.36, '이사 일정 다음은 입주 1년 관리, 그다음 커머스 제휴, 그리고 다음 이사입니다. 보험과 매물은 3년 뒤에 봅니다', 9.5, True, LAV, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    text(s, L, 3.82, W, 0.5, '새집에 놓아 본 그대로 옮기고, 다음 집을 구할 때까지 맡습니다', 20, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    text(s, L, 4.34, W, 0.36, '이사 일정 다음은 입주 1년 관리, 커머스 제휴, 다음 이사, 그리고 다시 집 구하기까지 한 바퀴입니다. 매물과 보험은 숫자를 확인한 뒤 엽니다', 9, True, LAV, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
 
 
 # ════════════════════════ 부록 ════════════════════════
@@ -926,7 +1012,7 @@ def a1_sources():
             ('당근 검색 약 2배 · 이사 관련 업체 전환 +73%', '8', '당근 보도자료(2024-10)', '회사 발표'),
             ('3개월 창 · 27~30% · 석 달 지출 집중', '8', 'Verplanken & Roy 2016 · Epsilon 2012 · BGM 2023', '논문 · 업체 설문(해외)'),
             ('업계 강자 확장 연표(오늘의집·한샘·홈닉·LG·직방)', '#4·#20', '감사보고서(DART) · 회사 발표 · 언론', '공시 · 언론'),
-            ('80.9%', '10', '엠브레인 이사 조사(2019-12, 1,000명)', '설문(오래됨)'),
+            ('80.9% · 87.6% · 65.7% · 81.5% · 42.4%', '10·=21', '엠브레인 이사(2019-12)·홈인테리어(2025) 조사 · 한국주거학회 논문(2026)', '설문(이사 조사 오래됨)'),
             ('25.2% · 26.4% · 24.9% · 20.5%', '10·14·15', '소비자원 자료 인용 보도', '언론(원문 확인 필요)'),
             ('603 → 785 → 961건', '10·15', '서울시 누리집', '공식 자료'),
             ('숨고 고수 월 19.9만 원 · 영업이익 182.0억 원(25.3%)', '19·21', 'SBS Biz(2026-10-29) · 브레이브모바일 2025(DART)', '언론 · 공시'),
@@ -1009,8 +1095,8 @@ SLIDES = [s01_cover,
           s05_why_entry, s05b_why_often, s07_problem,
           D('03 · SOLUTION', '이삿날 하나로 잡는 업체 여섯 곳의 일정', '인테리어부터 가구 배송까지 새집 배치대로 맞추고, 하나가 바뀌어도 나머지는 자동으로 맞춰집니다'),
           s08_solution, s09_before_after, s10_aha, s11_house, s12_why_us,
-          D('04 · EXPANSION', '이사에서 시작해 사는 동안의 관리까지', '앞 단계 숫자를 확인한 뒤 다음 단계로 넓힙니다'),
-          s13_roadmap, s14_precedents, s14b_bookend,
+          D('04 · EXPANSION', '이사에서 시작해 다음 집을 구할 때까지', '앞 단계 숫자를 확인한 뒤 다음 단계로 넓힙니다'),
+          s13_roadmap, s14_precedents, s14b_bookend, s20b_cycle,
           D('05 · BUSINESS MODEL & EXIT', '돈을 버는 방법과 출구', 'BM 숫자는 확장 순서를 정한 뒤 넣습니다'),
           s15_bm, s16_unit, s17_3y, s18_exit, s19_close,
           a1_sources, a2_assumptions, a3_check]
