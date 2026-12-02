@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>ROOMOVE 데모 화면 와이어프레임 (2026-12-03)</title>
+<style>
+body{font-family:"Malgun Gothic",sans-serif;color:#111113;background:#fff;margin:24px}
+h1{font-size:18px;margin:0 0 4px}.sub{color:#6B6B70;font-size:12px;margin-bottom:20px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.ph{width:230px;border:1px solid #D4D4D8;border-radius:22px;padding:14px;background:#fff}
+.lab{font-size:8px;font-weight:700;letter-spacing:2px;color:#3D38F5}
+.t{font-size:14px;font-weight:700;margin:4px 0 2px}.s{font-size:10px;color:#6B6B70;margin-bottom:10px}
+.f{background:#F3F3F5;border-radius:6px;padding:7px 8px;font-size:11px;margin-bottom:6px;display:flex;justify-content:space-between}
+.f b{color:#3D38F5}.chk{font-size:11px;margin:2px 0}
+.bar{position:relative;height:22px;margin:5px 0;font-size:10px}
+.bar span{position:absolute;height:20px;line-height:20px;border-radius:4px;padding:0 6px;color:#fff;background:#2A2A2E;white-space:nowrap}
+.bar span.m{background:#3D38F5}.bar span.r{background:#C13A13}.bar span.g{background:#9A9AA1}
+.ax{display:flex;justify-content:space-between;font-size:9px;color:#9A9AA1;border-bottom:1px solid #D4D4D8;padding-bottom:2px}
+.btn{background:#3D38F5;color:#fff;text-align:center;border-radius:8px;padding:8px;font-size:12px;font-weight:700;margin-top:8px}
+.card{background:#E9E8FF;border-radius:8px;padding:8px;font-size:11px;margin-top:8px}
+.msg{background:#F3F3F5;border-radius:10px;padding:9px;font-size:11px;line-height:1.5}
+.cap{font-size:11px;margin-top:10px;color:#111113;border-top:1px dashed #D4D4D8;padding-top:6px}
+.aha{border:2px solid #3D38F5}
+.note{font-size:10px;color:#9A9AA1;margin-top:18px}
+</style></head><body>
+<h1>데모 시나리오 45초 · 화면 5개 (와이어프레임)</h1>
+<div class="sub">예시 가족: 이삿날 3/14(토), 잔금일 3/13(금) → 잔금일이 3/16으로 밀림. 날짜·업체·크기는 설명용 예시다.</div>
+<div class="row">
+
+<div class="ph"><div class="lab">① 입력 · 0~8초</div><div class="t">날짜 두 개만 넣어요</div><div class="s">주소를 넣으면 층수·엘리베이터를 물어요</div>
+<div class="f">이삿날<b>3월 14일</b></div><div class="f">잔금일<b>3월 13일</b></div>
+<div class="f">지금 집<span>○○동 12층</span></div><div class="f">새집<span>△△동 18층</span></div>
+<div class="chk">☑ 이사 ☑ 입주청소 ☑ 침대·소파 배송</div><div class="chk">☑ 인터넷 이전 ☑ 에어컨 이전 설치</div>
+<div class="btn">일정 짜기</div>
+<div class="cap">"넣는 건 날짜 두 개와 주소뿐입니다."</div></div>
+
+<div class="ph"><div class="lab">② 일정표 · 8~18초</div><div class="t">순서대로 놓였어요</div><div class="s">업체 5곳에 요청서를 보냈어요</div>
+<div class="ax"><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
+<div class="bar"><span class="g" style="left:0">잔금</span></div>
+<div class="bar"><span style="left:0">입주청소</span></div>
+<div class="bar"><span style="left:38px">이사(오전)</span></div>
+<div class="bar"><span style="left:38px">에어컨·인터넷(오후)</span></div>
+<div class="bar"><span style="left:76px">침대·소파 배송</span></div>
+<div class="card">요청서 5곳 보냄 · 확정 0/5</div>
+<div class="cap">"순서 규칙대로 놓이고, 요청서가 한 번에 나갑니다."</div></div>
+
+<div class="ph aha"><div class="lab">③ 잔금일 변경 · 18~30초 · 아하</div><div class="t">잔금일이 3일 밀렸어요</div><div class="s">뒤에 걸린 일이 같이 옮겨졌어요</div>
+<div class="ax"><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
+<div class="bar"><span class="m" style="left:114px">잔금 →16</span></div>
+<div class="bar"><span class="r" style="left:114px">청소 · 기존 업체 불가</span></div>
+<div class="bar"><span class="m" style="left:152px">이사</span></div>
+<div class="bar"><span class="m" style="left:152px">에어컨·인터넷</span></div>
+<div class="bar"><span class="m" style="left:190px;padding:0 3px">배송</span></div>
+<div class="card">청소: 대안 업체 B · 3/16 오전 가능</div>
+<div class="cap">"날짜 하나 고쳤는데, 뒤에 걸린 일이 같이 옮겨졌습니다."</div></div>
+
+<div class="ph"><div class="lab">④ 확인 · 30~38초</div><div class="t">확인 한 번이면 돼요</div><div class="s">바뀐 업체에만 요청이 가요</div>
+<div class="f">이사<b>3/14 → 3/17</b></div><div class="f">에어컨·인터넷<b>3/14 → 3/17</b></div>
+<div class="f">침대·소파 배송<b>3/15 → 3/18</b></div><div class="f">입주청소<b>업체 B · 3/16</b></div>
+<div class="card">변경 요청 4곳 · 대안 업체 1곳 · 추가 비용 없음(예시)</div>
+<div class="btn">확인</div>
+<div class="cap">"가족이 하는 건 확인 한 번입니다."</div></div>
+
+<div class="ph"><div class="lab">⑤ 업체 알림 · 38~45초</div><div class="t">업체는 우리 집 조건도 같이 받아요</div><div class="s">이사 업체가 받는 메시지</div>
+<div class="msg"><b>[ROOMOVE] 일정 변경 요청</b><br>이사 3/14 → <b>3/17 오전</b><br>새집 18층 · 엘리베이터 있음<br>소파 길이 2,400mm → 사다리차 필요<br>사다리차 견적에 포함</div>
+<div class="btn">수락</div>
+<div class="card">고객 화면: 확정 5/5</div>
+<div class="cap">"바뀐 날짜와 집 조건을 같이 받습니다."</div></div>
+
+</div>
+<div class="note">1단계(MVP)에서는 업체 확정을 매니저가 전화로 받는다. 고객 화면은 같다. · 색: 팀 덱 테마(강조 3D38F5, 경고 C13A13, 카드 F3F3F5)</div>
+</body></html>

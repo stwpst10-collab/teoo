@@ -54,19 +54,26 @@ def main():
     except Exception:
         info = {}
     res = json.dumps(info, ensure_ascii=False)
-    # 결과 대기: worker_done 메시지 본문만 출력
-    deadline_ms = a.timeout_min * 60 * 1000
-    msg = orca(['orchestration', 'check', '--wait', '--types', 'worker_done', '--timeout-ms', str(deadline_ms), '--json'])
-    try:
-        data = json.loads(msg.strip().splitlines()[-1])
-    except Exception:
-        print(msg); return
-    msgs = data.get('result', {}).get('messages') or data.get('messages') or []
-    if not msgs:
-        print(f'[{a.to}] 시간 안에 결과가 오지 않음. 하위 탭에서 진행 상황 확인 필요.\n시작 정보: {res[:300]}')
-        return
-    for m in msgs:
-        print(f"[{a.to}] {m.get('subject', a.title)}\n{m.get('body', '')}")
+    # 결과 대기: 이 작업(taskId)의 worker_done만 골라 출력한다.
+    # (check --wait는 아무 worker_done이나 먼저 가져가 다른 작업 결과와 섞였음 → --all 폴링으로 바꿈, 2026-12-03)
+    import re, time
+    m = re.search(r'task_[0-9a-f]+', out)
+    task_id = m.group(0) if m else None
+    deadline = time.time() + a.timeout_min * 60
+    while time.time() < deadline:
+        raw = orca(['orchestration', 'check', '--all', '--types', 'worker_done', '--json'])
+        try:
+            data = json.loads(raw.strip().splitlines()[-1])
+        except Exception:
+            data = {}
+        msgs = data.get('result', {}).get('messages') or data.get('messages') or []
+        for msg in msgs:
+            pid = (msg.get('payload') or {}).get('taskId')
+            if (task_id and pid == task_id) or (not task_id and msg.get('subject') == a.title):
+                print(f"[{a.to}] {msg.get('subject', a.title)}\n{msg.get('body', '')}")
+                return
+        time.sleep(20)
+    print(f'[{a.to}] 시간 안에 결과가 오지 않음. 하위 탭에서 진행 상황 확인 필요.\n시작 정보: {res[:300]}')
 
 if __name__ == '__main__':
     main()
