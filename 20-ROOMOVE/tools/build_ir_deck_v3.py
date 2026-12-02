@@ -1,9 +1,16 @@
 """ROOMOVE IR 덱 v3 빌더 (2026-12-02 시작, 2026-12-03 확정 논리로 전체 재작성).
 흐름(사용자 확정 2026-12-03): 크게 본다 → 이사로 시작하는 이유 → 이사 PROBLEM·SOLUTION → 다시 넓힌다
-→ "이사로 시작해, 주거 라이프스타일 전 과정을". 팀 역량 장은 넣지 않고 솔루션을 강조한다.
+→ "이사에서 시작해, 그 집의 다음 일까지 맡는다"(한 단계씩 숫자로 증명하며 넓힘). 팀 역량 장은 넣지 않고 솔루션을 강조한다.
+확장 수정(사용자 확정 2026-12-03 오후, 근거: 리서치/확장 논리 점검·근거 2026-12-03):
+- (장 번호는 구분 장 넣기 전 기준. 실제 번호는 PG 표: 8→11, 13→17, 14→18, 19→24)
+- SOLUTION(8~11장)은 '일정 맞추기'만. 가구·가전 배송·설치, 인터넷 설치 날짜는 일정표 칸으로만 보이고 판매·가입·커머스 말은 넣지 않음(정정 2026-12-03)
+- 13장: 페르소나(지현네)의 주거 라이프사이클 시간 축 위 로드맵. 지금 이사 일정 → ① 입주 직후 커머스·인터넷/렌탈 가입
+  → ② 입주 1년·거주 중 관리 → ③ 다음 이사, 단계마다 '이 숫자가 증명되면 다음을 연다'. 보험·매물은 3년 뒤 선택지
+- 14장: 선례(반대 근거 먼저: Updater·MoveEasy, 확장한 곳은 다른 입구: Porch·Frontdoor·KE·아정당)
+- 쓰지 않는 표현: "주거 전 과정을 가져간다", "주거 슈퍼앱", "데이터가 해자"
 - v2 덱을 서식 원본으로만 쓴다(표지·CONTENT 레이아웃·자리표시자 서식). v2 장은 모두 지운다.
 - 숫자는 리서치 파일의 검증 값만 쓴다(장 아래 출처 줄). BM(15~17장)은 '추후 확정' 뼈대만 둔다(사용자 2026-12-03).
-- 확장 단계(13~14장)는 점검 결과로 바뀔 수 있어 BRIDGE·LADDER·PRECEDENTS 목록만 고치면 다시 빌드되게 했다.
+- 확장 장(13~14장)은 PERSONA·SCENES·ROADMAP·OPTION·PRECEDENTS_SMALL·PRECEDENTS_BIG 목록만 고치면 다시 빌드되게 했다.
 사용: python build_ir_deck_v3.py [원본 v2.pptx] [출력 v3.pptx]"""
 import sys, copy, os, subprocess
 from pptx import Presentation
@@ -27,7 +34,10 @@ L, R, W = 0.56, 9.43, 8.87          # 본문 왼쪽·오른쪽 끝, 폭
 
 prs = Presentation(SRC)
 _slides = list(prs.slides)
-COVER, REF = _slides[1], _slides[6]
+COVER, REF, DIV = _slides[1], _slides[6], _slides[2]       # 표지 · CONTENT 서식 · 구분 장(v2 3쪽 '01 · MARKET')
+DIV_LAYOUT = DIV.slide_layout
+DIV_SHAPES = [copy.deepcopy(sh._element) for sh in DIV.shapes]
+DIV_BG = copy.deepcopy(DIV._element.cSld.bg) if DIV._element.cSld.bg is not None else None   # 검정 바탕은 장 자체 배경
 LAYOUT = REF.slide_layout                                    # CONTENT
 PH_FMT = {}
 for ph in REF.placeholders:
@@ -41,6 +51,25 @@ for sid in list(ids):
 
 
 # ── 헬퍼 ──
+PG = {2: 3, 3: 4, 4: 5, 5: 7, 6: 8, 7: 9, 8: 11, 9: 12, 10: 13, 11: 14, 12: 15, 13: 17, 14: 18, 15: 20, 16: 21, 17: 22, 18: 23, 19: 24}
+
+
+def pg(t):
+    """구분 장 없이 매긴 장 번호(2~19)를 구분 장을 넣은 실제 번호로 바꾼다. 예: '7·10·11' → '9·13·14'."""
+    return '·'.join(str(PG.get(int(x), x)) if x.isdigit() else x for x in t.split('·'))
+
+
+def divider(no, title, sub):
+    """v2 덱 구분 장(검정 바탕 · 'ROOMOVE' · 번호·영문 섹션 · 큰 제목 · 부제)을 그대로 복제해 글만 바꾼다."""
+    sl = prs.slides.add_slide(DIV_LAYOUT)
+    for ph in list(sl.placeholders): ph._element.getparent().remove(ph._element)
+    if DIV_BG is not None: sl._element.cSld.insert(0, copy.deepcopy(DIV_BG))
+    for el in DIV_SHAPES: sl.shapes._spTree.append(copy.deepcopy(el))
+    texts = [sh for sh in sl.shapes if sh.has_text_frame]
+    set_text(texts[1], no); set_text(texts[2], title); set_text(texts[3], sub)
+    return sl
+
+
 def set_text(shape, t, size=None):
     tf = shape.text_frame; p0 = tf.paragraphs[0]
     for p in tf.paragraphs[1:]: p._p.getparent().remove(p._p)
@@ -56,6 +85,7 @@ def text(sl, x, y, w, h, t, size=11, bold=False, color=INK, align=PP_ALIGN.LEFT,
         para = tf.paragraphs[0] if i == 0 else tf.add_paragraph(); para.alignment = align
         if spacing: para.line_spacing = spacing
         r = para.add_run(); r.text = ln; r.font.size = Pt(size); r.font.bold = bold; r.font.color.rgb = color; r.font.name = F
+        r._r.get_or_add_rPr().set('lang', 'ko-KR'); r._r.rPr.append(r._r.rPr.makeelement(qn('a:ea'), {'typeface': F}))
     return tb
 
 
@@ -169,19 +199,19 @@ def s01_cover():
         t = sh.text_frame.text
         if t.startswith('CJ 사내벤처'): set_text(sh, 'CJ 사내벤처 IR Deck · V3')
         elif t == '나의 집을 이해하는 홈매니저':
-            set_text(sh, '이삿날과 잔금일만 넣으면 업체 일정이 순서대로 잡히고,\n하나가 밀리면 나머지가 같이 옮겨진다', 21)
-            sh.text_frame.paragraphs[0].runs[0].text = '이삿날과 잔금일만 넣으면 업체 일정이 순서대로 잡히고,'
+            set_text(sh, '이삿날만 정하세요.\n업체 일정은 저희가 맞춥니다.', 24)
+            sh.text_frame.paragraphs[0].runs[0].text = '이삿날만 정하세요.'
             p2 = copy.deepcopy(sh.text_frame.paragraphs[0]._p); sh.text_frame._txBody.append(p2)
-            sh.text_frame.paragraphs[1].runs[0].text = '하나가 밀리면 나머지가 같이 옮겨진다'
+            sh.text_frame.paragraphs[1].runs[0].text = '업체 일정은 저희가 맞춥니다.'
         elif t in ('AI 주거라이프사이클 플랫폼', 'AI 기반 공간 솔루션 및 주거 커머스'):
-            set_text(sh, '이사로 시작해, 주거 라이프스타일 전 과정을 맡는 홈매니저', 13)
+            set_text(sh, '이사에서 시작해, 그 집의 다음 일까지 맡습니다', 13)
             sh.top = Inches(3.05)
 
 
 # ════════════════════════ 2~4. 크게 본다 ════════════════════════
 def s02_market():
-    s = content('MARKET', '집을 채우고, 고치고, 맡기는 데 가구가 1년에 쓰는 돈 약 28조 원',
-                '가구·가전을 사고, 고치고, 집안일을 맡기는 데 쓴 돈만 더해도 이만큼이다',
+    s = content('MARKET', '한국 가구는 집을 채우고 고치는 데 한 해 약 28조 원을 쓴다',
+                '가구와 가전을 사고, 고치고, 집안일을 맡기는 데 쓴 돈만 더한 값이다',
                 '출처: 국가데이터처 「2025년 4/4분기 가계동향조사(연간 지출 포함)」(2026-02-26) 가구당 월평균 × 일반가구 2,249.5만(2025 인구주택총조사 등록센서스), 당사 계산. '
                 '항목별 반올림 오차 ±0.13조. 이사·중개보수·인테리어 공사는 공식 금액이 없어 빠짐. 월세·관리비(주거비)는 넣지 않음')
     text(s, L, 1.62, 3.0, 0.2, '2025년, 가구가 쓴 돈', 10, True, SUB)
@@ -201,12 +231,12 @@ def s02_market():
     box(s, L, 3.2, 3.0, 0.95, None, line=GREY1, dash=True)
     text(s, L + 0.12, 3.27, 2.8, 0.2, '여기에 아직 안 넣은 돈', 8.5, True, SUB)
     text(s, L + 0.12, 3.5, 2.8, 0.6, '이사 · 중개보수 · 인테리어 공사\n공식 금액이 없어 빠짐 → 실제 판은 더 큼', 8.5, False, SUB, spacing=1.05)
-    bar_msg(s, 4.38, '이사 때 이 돈이 한꺼번에 움직이고, 그 뒤에도 사는 내내 다시 쓰인다')
+    bar_msg(s, 4.38, '이 돈은 이사할 때 한꺼번에 나가고, 사는 동안 다시 나간다')
 
 
 def s03_shift():
-    s = content('MARKET · WHY NOW', '집 일을 연결하는 회사는 4년 새 빠르게 컸다',
-                '물건을 파는 쪽은 제자리인데, 집 일을 업체와 이어 주는 회사의 매출은 몇 배가 됐다',
+    s = content('MARKET · WHY NOW', '집 일을 업체와 이어 주는 회사는 4년 새 몇 배로 컸다',
+                '숨고 매출은 4.7배, 오늘의집은 2.7배가 됐고, 가구를 파는 쪽은 제자리다',
                 '출처: 브레이브모바일(숨고)·버킷플레이스(오늘의집, 별도)·한샘(연결, 2025 잠정) 감사보고서·공시(DART), 국가데이터처 「온라인쇼핑동향」(가구, 2025 잠정). '
                 '가사서비스 −25.7%는 가계동향조사 2025 연간. 변화율은 당사 계산. 회사 매출이지 시장 크기는 아님')
     text(s, L, 1.62, 5.6, 0.2, '2021 → 2025 매출·거래액', 10, True, SUB)
@@ -226,13 +256,13 @@ def s03_shift():
     text(s, rx + 0.18, 2.3, rw - 0.3, 0.5, '−25.7%', 26, True, WHITE)
     text(s, rx + 0.18, 2.86, rw - 0.3, 0.5, '2025년 가구의 가사서비스 지출\n(집 수리 −11.5%)', 8.5, False, GREY1, spacing=1.05)
     line(s, rx + 0.18, 3.42, rx + rw - 0.18, 3.42, SUB)
-    text(s, rx + 0.18, 3.5, rw - 0.3, 0.7, '가계 지출 전체가 맡기는 쪽으로 간 것은 아님.\n커진 것은 ‘연결하는 회사’', 8.5, True, WHITE, spacing=1.05)
-    bar_msg(s, 4.4, '같은 돈이라도, 집 일을 이어 주는 곳으로 고객이 모이고 있다')
+    text(s, rx + 0.18, 3.5, rw - 0.3, 0.7, '가계가 집안일을 맡기는 돈은 오히려 줄었다.\n커진 것은 이어 주는 회사다', 8.5, True, WHITE, spacing=1.05)
+    bar_msg(s, 4.4, '고객은 물건 파는 곳보다, 집 일을 이어 주는 곳으로 옮겨 가고 있다')
 
 
 def s04_gap():
-    s = content('COMPETITION', '견적은 모아 주지만, 바뀐 일정을 다시 맞추는 곳은 비어 있다',
-                '서로 다른 업체 일정을 묶고 바뀌면 다시 맞추는 대중형 국내 서비스는 확인되지 않음(공개 자료 기준)',
+    s = content('COMPETITION', '견적은 다들 모아 준다. 날짜가 바뀌면 다시 맞춰 주는 곳은 없다',
+                '여러 업체 일정을 한 표로 묶고, 바뀌면 다시 맞추는 국내 대중 서비스는 공개 자료에서 찾지 못했다',
                 '출처: 각 사 누리집·앱 소개·보도자료(2026-11~12 확인), 오늘의집 무빙패스 보도(2026-10), 아정당 Q&A, 무브제 누리집. 로그인 뒤 앱 화면은 보지 못함. '
                 '○ 함 · △ 일부·조건부 · × 확인 범위에서 없음. 당사 정리')
     cols = ['여러 업종 견적 한 번에', '일정을 한 표로 묶기', '하나가 바뀌면 다시 맞추기']
@@ -258,14 +288,14 @@ def s04_gap():
     text(s, x0 + 0.12, yy, nw - 0.2, 0.42, 'ROOMOVE', 11, True, WHITE, anchor=MSO_ANCHOR.MIDDLE)
     for j, t in enumerate(['○', '○ 자동', '○ 자동 · 예외만 사람']):
         text(s, x0 + nw + j * cw, yy, cw, 0.42, t, 10, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    text(s, L, 4.4, W, 0.4, '빈자리는 견적이 아니라 ‘바뀔 때’에 있다. 이 빈자리가 가장 크게, 가장 자주 드러나는 때가 이사다',
+    text(s, L, 4.4, W, 0.4, '비어 있는 곳은 날짜가 바뀌는 순간이다. 그 순간이 가장 자주 오는 때가 이사다',
          10, True, INK, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
 
 
 # ════════════════════════ 5~6. 왜 이사부터 ════════════════════════
 def s05_why_often():
-    s = content('WHY MOVING · 01', '이사는 세입자에게 2년마다 돌아오고, 그때 고객이 먼저 찾아온다',
-                '전체 이동은 줄었지만, 첫 고객인 20대·세입자의 이사는 줄지 않았다',
+    s = content('WHY MOVING · 01', '세입자는 2년마다 이사하고, 그때마다 먼저 검색한다',
+                '전체 이동은 줄었지만, 20대와 세입자의 이사는 줄지 않았다',
                 '출처: 국가데이터처 「2025년 국내인구이동통계」(2026-01-28, 헤럴드경제 인용), 국토교통부 「2025년도 주거실태조사」(2026-11-17, 비즈워치 인용), '
                 '당근 보도자료(2024-10-24, 2024-09-21~10-20 전년 대비, 회사 발표). 20대 인구 자체가 줄어 절대 수는 줄 수 있음')
     # ① 반대 근거 먼저
@@ -296,13 +326,13 @@ def s05_why_often():
     text(s, x3 + 0.16, 2.48, w3 - 0.3, 0.2, '당근 ‘이사’ 검색량(가을 이사철 한 달)', 7.5, False, GREY1)
     text(s, x3 + 0.16, 2.86, w3 - 0.3, 0.45, '+73%', 24, True, WHITE)
     text(s, x3 + 0.16, 3.34, w3 - 0.3, 0.2, '이사 업체 이용 전환(전년 대비)', 7.5, False, GREY1)
-    text(s, x3 + 0.16, 3.78, w3 - 0.3, 0.4, '피할 수 없는 일이라\n광고 없이도 정해진 때 찾아온다', 8, True, LAV, spacing=1.05)
-    bar_msg(s, 4.4, '다시 오는 고객이, 정해진 때에 먼저 찾아온다 → 고객을 싸게 만나는 입구')
+    text(s, x3 + 0.16, 3.78, w3 - 0.3, 0.4, '피할 수 없는 일이라\n때가 되면 먼저 찾는다', 8, True, LAV, spacing=1.05)
+    bar_msg(s, 4.4, '광고를 하지 않아도 고객이 정해진 때에 먼저 찾아온다. 고객을 싸게 만날 수 있다')
 
 
 def s06_why_tangled():
-    s = content('WHY MOVING · 02', '이삿날 하나에 15곳 안팎의 업체·기관이 서로 다른 때에 걸린다',
-                '예약 시점이 제각각이라, 날짜 하나가 밀리면 뒤에 걸린 일이 줄줄이 흔들린다',
+    s = content('WHY MOVING · 02', '이사 한 번에 15곳 안팎에 연락하고, 예약하는 때도 다 다르다',
+                '날짜 하나가 밀리면 뒤에 잡아 둔 예약이 줄줄이 흔들린다',
                 '출처: 아정당 이사 체크리스트(업체 자료) 항목을 당사가 집계(42개 중 28개 외부 연락, 연락처 15곳 안팎), 예약 시점도 같은 업체 자료. 전월세 신고 30일은 정부 발표(뉴시스 2025-04-28). '
                 '신축 미입주 사유는 주택산업연구원 입주전망(2026-06, 세계일보 인용)')
     text(s, L, 1.62, 5.7, 0.2, '이삿날 기준, 언제 무엇을 예약하나 (업체 자료)', 9.5, True, SUB)
@@ -334,13 +364,13 @@ def s06_why_tangled():
         line(s, rx + 0.16, y, rx + rw - 0.16, y, SUB)
         text(s, rx + 0.16, y + 0.04, 1.8, 0.3, k, 8.5, False, WHITE, anchor=MSO_ANCHOR.MIDDLE)
         text(s, rx + rw - 1.0, y + 0.04, 0.84, 0.3, v, 10, True, WHITE, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE)
-    bar_msg(s, 4.4, '자주 오고, 스스로 찾아오고, 일정이 꼬인다 → 그래서 이사부터 시작한다')
+    bar_msg(s, 4.4, '2년마다 오고, 먼저 찾아오고, 일정이 꼬인다. 그래서 이사부터 시작한다')
 
 
 # ════════════════════════ 7. PROBLEM ════════════════════════
 def s07_problem():
-    s = content('PROBLEM', '이사하는 가족은 업체 대여섯 곳의 일정 담당자가 된다',
-                '처음 맞추기도 어렵고, 하나가 밀리면 다시 전부 맞춰야 하고, 당일에는 추가 비용이 나온다',
+    s = content('PROBLEM', '이사하는 가족은 업체 대여섯 곳의 날짜를 혼자 맞춘다',
+                '처음 맞추기도 어렵고, 하나가 밀리면 전부 다시 맞추고, 당일엔 추가 비용까지 나온다',
                 '출처: 엠브레인 트렌드모니터 이사 조사(2019-12, 이사 경험자 1,000명), 한국소비자원 자료 인용 보도(인테리어 SBS Biz 2026-10-07, 온라인 가구 경향신문 2026-06-16, 소규모 이사 헤럴드경제 2026-04-20), '
                 '서울시 누리집(이사 피해구제 2023~2025). ‘대여섯 곳’은 예시 가족 기준(실측 전). 소비자원에 ‘업체 사이 일정 충돌’ 분류는 따로 없음')
     # 왼쪽: 가족 한 명에게 몰리는 선
@@ -367,20 +397,20 @@ def s07_problem():
         text(s, rx + 0.5, y + 0.1, 3.3, 0.3, q, 9.5, True, INK, anchor=MSO_ANCHOR.MIDDLE)
         text(s, rx + 0.5, y + 0.44, 3.3, 0.32, d, 7, False, SUB, spacing=1.0)
         text(s, rx + 3.85, y, rw - 3.97, 0.8, big, 15, True, WARN if i else INK, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE)
-    bar_msg(s, 4.4, '문제는 업체 하나의 품질이 아니라, 업체 사이 일정을 이어 줄 사람이 없다는 것', LAV, ACC, 10)
+    bar_msg(s, 4.4, '업체 하나하나는 제 일을 한다. 업체와 업체 사이 날짜를 맞춰 줄 사람이 없다', LAV, ACC, 10)
 
 
 # ════════════════════════ 8~12. SOLUTION ════════════════════════
 def s08_solution():
-    s = content('SOLUTION', '이삿날과 잔금일만 넣으면, 업체 일정이 순서대로 잡힌다',
-                '하나가 밀리면 뒤에 걸린 일이 같이 옮겨지고, 업체는 우리 집 조건을 알고 온다',
+    s = content('SOLUTION', '이삿날과 잔금일만 넣으면 업체 일정이 순서대로 잡힌다',
+                '하나가 밀리면 뒤의 일도 같이 옮겨지고, 업체는 우리 집 층수와 가구 크기를 알고 온다',
                 '화면은 설명용 목업, 날짜·층수는 예시 가족(수도권 아파트 → 아파트, 30대 부부·아이 1명) 기준. 1단계(MVP)에서는 업체 확정을 매니저가 전화로 받고, 고객 화면은 같다')
     # 입력 화면
     x, y, w, h = L, 1.6, 2.35, 2.75
     yy = phone(s, x, y, w, h, '① 입력', '날짜 두 개만 넣어요', '주소를 넣으면 층수·엘리베이터를 물어요')
     for i, (k, v, c) in enumerate([('이삿날', '3월 14일', ACC), ('잔금일', '3월 13일', ACC), ('지금 집', '○○동 12층', INK), ('새집', '△△동 18층', INK)]):
         field(s, x + 0.12, yy + i * 0.25, w - 0.24, k, v, c, 0.21, 7.5)
-    text(s, x + 0.12, yy + 1.04, w - 0.24, 0.3, '☑ 이사  ☑ 입주청소  ☑ 침대·소파 배송\n☑ 인터넷 이전  ☑ 에어컨 이전 설치', 6.5, False, INK, spacing=1.0)
+    text(s, x + 0.12, yy + 1.04, w - 0.24, 0.3, '☑ 이사  ☑ 입주청소  ☑ 가구·가전 배송\n☑ 인터넷 설치  ☑ 에어컨 이전 설치', 6.5, False, INK, spacing=1.0)
     btn(s, x + 0.12, y + h - 0.34, w - 0.24, '일정 짜기')
     # 화살표
     box(s, 3.05, 2.75, 0.5, 0.4, ACC, MSO_SHAPE.RIGHT_ARROW)
@@ -389,8 +419,9 @@ def s08_solution():
     box(s, x2, 1.6, w2, 2.75, WHITE, MSO_SHAPE.ROUNDED_RECTANGLE, LINE)
     text(s, x2 + 0.16, 1.7, 3, 0.15, '② 일정표', 6.5, True, ACC)
     text(s, x2 + 0.16, 1.87, 4.5, 0.22, '순서대로 놓였어요 · 업체 5곳에 요청서를 보냈어요', 9.5, True, INK)
-    gantt(s, x2 + 0.16, 2.2, w2 - 0.32, [('잔금', 13, 1, GREY2)] + PLAN, lab_w=1.3, rh=0.3, size=8.5, axis=9)
-    card(s, x2 + 0.16, 3.98, w2 - 0.32, '순서 규칙: 청소는 짐 들어오기 전 · 인터넷·에어컨은 이사 당일 오후 · 가구 배송은 이사 다음 날', 0.26, 7.5)
+    rows = [('잔금', 13, 1, GREY2)] + PLAN[:2] + [('에어컨·인터넷 설치', 14, 1, DARK), ('가구·가전 배송·설치', 15, 1, DARK)]
+    gantt(s, x2 + 0.16, 2.2, w2 - 0.32, rows, lab_w=1.3, rh=0.3, size=8.5, axis=9)
+    card(s, x2 + 0.16, 3.98, w2 - 0.32, '순서 규칙: 청소는 짐 들어오기 전 · 에어컨·인터넷 설치는 이사 당일 오후 · 가구·가전 배송·설치는 이사 다음 날', 0.26, 7.5)
     keys = [('날짜 두 개', '이삿날·잔금일만'), ('같이 옮겨진다', '뒤의 일이 따라 움직임'), ('미리 알고 온다', '집 조건이 요청서로')]
     for i, (k, d) in enumerate(keys):
         x = L + i * (W / 3)
@@ -400,9 +431,9 @@ def s08_solution():
 
 
 def s09_before_after():
-    s = content('SOLUTION · BEFORE / AFTER', '같은 이사, 가족이 하는 일은 날짜 고치기 하나',
-                '지금은 가족이 업체 다섯 곳의 일정 담당자다. ROOMOVE에서는 날짜만 고치는 사람이 된다',
-                '예시 가족 시나리오(수도권 아파트 → 아파트, 맡길 일 5개: 이사·입주청소·침대·소파 배송·인터넷 이전·에어컨 이전). 가족이 실제로 한 연락 수는 MVP에서 처음 잰다')
+    s = content('SOLUTION · BEFORE / AFTER', '같은 이사인데, 가족은 날짜 하나만 고치면 된다',
+                '지금은 업체 다섯 곳에 다시 전화하고, ROOMOVE에서는 확인을 한 번 누른다',
+                '예시 가족 시나리오(수도권 아파트 → 아파트, 맡길 일 5개: 이사·입주청소·침대·소파 배송·인터넷 설치·에어컨 이전). 가족이 실제로 한 연락 수는 MVP에서 처음 잰다')
     scenes = [('6주 전', '이사·청소·인터넷·에어컨 업체에\n각각 전화, 날짜는 메모장에', '날짜 두 개·주소 입력\n→ 일정표와 요청서가 한 번에'),
               ('2주 전', '잔금일 3일 밀림 → 다섯 곳에 다시 전화\n청소는 못 잡아 이사 뒤로 밀림', '날짜 하나 고침 → 뒤의 일이 같이 옮겨짐\n청소는 대안 업체 → ‘확인’'),
               ('이사 당일', '“엘리베이터에 소파가 안 들어가요,\n사다리차 추가요”', '엘리베이터·소파 크기가 요청서에 있어\n사다리차가 견적에 이미 포함'),
@@ -419,12 +450,12 @@ def s09_before_after():
         text(s, xb + 0.14, y, cw - 0.25, 0.56, b, 8.5, False, SUB, anchor=MSO_ANCHOR.MIDDLE, spacing=1.05)
         box(s, xa, y, cw, 0.56, LAV)
         text(s, xa + 0.14, y, cw - 0.25, 0.56, a, 8.5, True, ACC, anchor=MSO_ANCHOR.MIDDLE, spacing=1.05)
-    bar_msg(s, 4.42, 'Before: 가족이 일정 담당자   →   After: 가족은 날짜만 고치는 사람', DARK)
+    bar_msg(s, 4.42, '지금: 업체 다섯 곳에 다시 전화   →   ROOMOVE: 날짜 하나 고치고 확인', DARK)
 
 
 def s10_aha():
-    s = content('SOLUTION · DEMO', '잔금일이 밀려도, 전화 다섯 통 대신 ‘확인’ 한 번',
-                '뒤에 걸린 일은 같이 옮겨지고, 날짜가 바뀐 업체에만 요청이 간다',
+    s = content('SOLUTION · DEMO', '잔금일이 사흘 밀려도, 전화 다섯 통 대신 확인 한 번이면 된다',
+                '뒤의 일은 같이 옮겨지고, 날짜가 바뀐 업체에만 요청이 간다',
                 '데모 45초, 날짜·업체·크기는 예시. 1단계(MVP)에서는 업체 확정을 매니저가 전화로 받는다(고객 화면은 같음). 일정 지연 근거: 인테리어 피해 중 공사 기간 미준수 등 25.2%(SBS Biz 2026-10-07), '
                 '온라인 가구 피해 중 배송 지연·미배송 26.4%(경향신문 2026-06-16), 모두 소비자원 자료 인용 보도')
     n, g = 5, 0.08
@@ -465,8 +496,8 @@ def s10_aha():
 
 
 def s11_house():
-    s = content('SOLUTION · 집 조건', '우리 집 조건을 업체가 미리 알고 온다',
-                '층수·엘리베이터·큰 가구 크기가 요청서에 먼저 들어가, 당일 추가 비용이 견적으로 옮겨진다',
+    s = content('SOLUTION · 집 조건', '업체가 우리 집 층수와 소파 크기를 미리 알고 온다',
+                '요청서에 먼저 적혀 있어서, 당일에 듣던 추가 비용이 견적에 미리 들어간다',
                 '출처: 서울시 누리집(이사 피해구제 2023~2025), 한국소비자원 자료 인용 보도(소규모 이사 2025년 241건 중 추가 비용 24.9%, 헤럴드경제 2026-04-20·YTN 2026-04-24, 청소 20.5%). '
                 '요청서는 설명용 목업(예시). 당일 추가 비용 평균 금액은 확인 필요')
     x, y, w, h = L, 1.6, 4.1, 2.68
@@ -491,12 +522,12 @@ def s11_house():
     box(s, rx, 3.6, rw, 0.68, DARK)
     text(s, rx + 0.15, 3.66, rw - 0.3, 0.2, '문제가 생기면', 8, True, GREY1)
     text(s, rx + 0.15, 3.86, rw - 0.3, 0.38, '업체마다 따지지 않고, ROOMOVE 창구 한 곳에 말한다', 9.5, True, WHITE, spacing=1.0)
-    bar_msg(s, 4.42, '당일에 듣던 “추가요”가, 미리 받는 견적 한 줄이 된다', LAV, ACC, 10)
+    bar_msg(s, 4.42, '당일에 듣던 “사다리차 추가요”를 견적에서 미리 본다', LAV, ACC, 10)
 
 
 def s12_why_us():
-    s = content('WHY US', '남들이 안 하는 ‘바뀔 때 다시 맞추기’가 우리 수익의 중심',
-                '다른 곳은 연결할 때 돈을 받아 변경은 고객 몫, 우리는 일이 끝나야 수수료가 생긴다',
+    s = content('WHY US', '우리는 날짜가 바뀔 때 다시 맞춰 주는 일로 돈을 번다',
+                '다른 곳은 연결할 때 돈을 받아 변경은 고객 몫이고, 우리는 업체 일이 끝나야 수수료를 받는다',
                 '출처: 경쟁사 조사(2026-11-25) 7절, 오늘의집 무빙패스 보도(2026-10), 아정당 감사보고서(DART, 판매촉진비 매출의 55%), 각 사 누리집. ‘변경을 맡지 않는다’는 공개 자료에서 찾지 못했다는 뜻. '
                 'MVP: 수도권 한 권역 10~15가구, 목표는 첫 측정 뒤 정함')
     hdr = ['', '돈을 받는 때', '그래서 바뀐 일정은']
@@ -518,12 +549,13 @@ def s12_why_us():
     box(s, x0, y, c0 + c1 + c2, 0.42, ACC)
     text(s, x0 + 0.1, y, c0 - 0.1, 0.42, 'ROOMOVE', 10.5, True, WHITE, anchor=MSO_ANCHOR.MIDDLE)
     text(s, x0 + c0 + 0.1, y, c1 - 0.1, 0.42, '업체 일이 끝난 뒤 수수료', 9, True, WHITE, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, x0 + c0 + c1 + 0.1, y, c2 - 0.1, 0.42, '바뀔 때 다시 맞춘다 = 매출을 지킨다', 9, True, WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x0 + c0 + c1 + 0.1, y, c2 - 0.1, 0.42, '바뀌어도 끝까지 맞춰야 매출이 난다', 9, True, WHITE, anchor=MSO_ANCHOR.MIDDLE)
     rx = L + c0 + c1 + c2 + 0.15; rw = R - rx
     box(s, rx, 1.6, rw, 1.88, DARK)
-    text(s, rx + 0.14, 1.7, rw - 0.25, 0.2, '따라 하기 어려운 것', 8.5, True, GREY1)
-    text(s, rx + 0.14, 1.95, rw - 0.25, 1.7, '화면이 아니라\n바뀔 때마다 쌓이는\n업체별 변경 가능 기한·\n대안 업체·처리 기록\n\nMVP에서 처음 쌓기 시작',
-         8.5, True, WHITE, spacing=1.05)
+    text(s, rx + 0.14, 1.7, rw - 0.25, 0.2, '우리만 가진 것', 8.5, True, GREY1)
+    text(s, rx + 0.14, 1.93, rw - 0.25, 0.3, '이사 시점은 오늘의집·\n아정당도 안다', 7.5, False, GREY1, spacing=1.0)
+    text(s, rx + 0.14, 2.32, rw - 0.25, 1.1, '업체마다 다른 날짜,\n그 집의 층수와 가구 크기,\n날짜가 바뀐 기록은\n우리만 갖고 있다\n\nMVP에서 처음 쌓는다',
+         8.5, True, WHITE, spacing=1.0)
     text(s, L, 3.78, W, 0.2, 'MVP에서 증명할 숫자 3개', 9.5, True, SUB)
     proofs = [('가족이 직접 한 업체 연락 수', '고객이 편해지나', '목표: 첫 측정 뒤 정함'),
               ('일정 변경 1건 처리 시간', '우리가 감당하나', '첫 5건 → 다음 10건에서 줄어듦'),
@@ -538,73 +570,104 @@ def s12_why_us():
 
 
 # ════════════════════════ 13~14. 다시 넓힌다 (확장 논리 점검 결과로 바뀔 수 있음: 아래 목록만 고치면 됨) ════════════════════════
-BRIDGE = [  # (일정표에 이미 있는 것, 이어지는 사업, 장면 한 줄, 언제)
-    ('가구 배송일 · 새집 크기', '커머스', '3/18에 받을 수 있고 거실에 들어가는 소파만 골라 보여 준다', '이사 다음 날'),
-    ('인터넷·전기·가스 이전 날짜', '가입', '이전 날짜가 일정표에 있어, 가입·이전을 그 자리에서', '이삿날'),
-    ('계약 만기일', '매물', '만기 몇 달 전 ‘다음 집 찾기’를 중개사 제휴로 연결', '2년 뒤'),
+PRECEDENTS_SMALL = [  # 반대 근거: 이사가 본업인 회사 (회사, 숫자, 한 줄, 출처)
+    ('Updater (미국)', '1건 약 1달러', '2017년 이사 236만 건 처리, 연매출 약 237만 달러', 'ASX 공시 · 당사 계산'),
+    ('MoveEasy (미국)', '7,850만 달러', '인수 금액. 인수자가 매출 기여를 ‘중요하지 않은 수준’이라 밝힘', 'AppFolio 10-K FY2024'),
 ]
-LADDER = [  # (단계, 하는 일, 근거 숫자, 표시) — 표시: 'now' 지금, 'next' 다음, 'later' 매출 0으로 둠
-    ('이사 (입구)', '일정 맞추기 · 바뀔 때 다시 맞추기', '', 'now'),
-    ('커머스', '배송일·집 크기에 맞춘 구매', '온라인몰 평균 수수료 10.0%(공정위 2025)', 'next'),
-    ('인터넷·렌탈 가입', '이사 날짜에 맞춘 가입·이전', '아정당 매출 2,196억 원(DART)', 'next'),
-    ('보험 · 매물', '다음 이사 때 다시 데려오는 장치', '매출 0으로 둠 · 제휴로 시작 · 보험업법·공인중개사법 확인', 'later'),
-]
-PRECEDENTS = [  # (회사, 입구 → 돈, 숫자, 출처)
-    ('Porch (미국)', '이사로 고객을 얻고, 돈은 보험에서', '이사 매출 7.0%\n보험 63.7%(Porch 몫 매출)', 'SEC 10-K FY2025'),
-    ('Frontdoor (미국)', '주택 보증, 매년 갱신', '직접 가입 고객\n갱신율 73%', 'SEC 10-K FY2023'),
-    ('KE Holdings (중국)', '중개에서 인테리어로', '인테리어 매출\n154억 위안(2025)', '실적 보도'),
+PRECEDENTS_BIG = [  # 확장한 곳: 다른 입구를 쥠 (회사, 입구 → 돈, 숫자, 출처)
+    ('Porch (미국)', '입구: 주택 검사관 소프트웨어 → 보험', '보험 매출 2억 6,670만 달러\n= 연결 매출의 55%', 'SEC 10-K FY2025'),
+    ('Frontdoor (미국)', '입구: 부동산 거래 → 주택 보증 연 갱신', '직접 가입 고객 갱신율 73%\n정의: 직접 가입 고객의 첫해 뒤 갱신 비율', 'SEC 10-K FY2023'),
+    ('KE Holdings (중국)', '입구: 중개망 → 인테리어', '인테리어·가구 매출 154억 위안\n(2025, 전체의 약 16%)', '실적 공시'),
+    ('아정당 (한국)', '입구: 인터넷·렌탈 가입 → 이사 연결', '매출 2,195.7억 · 영업이익 166.1억\n판매촉진비가 매출의 54.7%', 'DART 2025'),
 ]
 
 
-def s13_bridge():
-    s = content('EXPANSION · 다리', '이사 일정표 한 장이 그 집의 다음 일정까지 이어진다',
-                '배송일·이전일·만기일이 이미 일정표에 있어, 다음 구매·가입·이사를 먼저 챙긴다',
-                '출처: 국토교통부 「2025년도 주거실태조사」(2026-11-17, 비즈워치 인용) 임차 평균 거주 3.7년·2년 이내 이사 31.2%. 장면은 예시. 매물 중개는 직접 하지 않음(공인중개사법). 확장 단계는 점검 뒤 확정')
-    tl_y = 2.05
-    line(s, L, tl_y, R, tl_y, LINE, 1.5)
-    box(s, L, tl_y - 0.22, 1.5, 0.44, DARK, MSO_SHAPE.ROUNDED_RECTANGLE)
-    text(s, L, tl_y - 0.22, 1.5, 0.44, '이사 일정표', 10, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    n = len(BRIDGE); cw = (W - 1.7) / n
-    for i, (have, biz, scene, when) in enumerate(BRIDGE):
-        x = L + 1.7 + i * cw
-        circle_no(s, x + cw / 2 - 0.15, tl_y - 0.15, f'0{i + 1}', 0.3, 8.5)
-        text(s, x, tl_y - 0.5, cw, 0.2, when, 8.5, True, SUB, PP_ALIGN.CENTER)
-        box(s, x + 0.06, 2.4, cw - 0.12, 1.8, LIGHT)
-        text(s, x + 0.2, 2.5, cw - 0.4, 0.18, '일정표에 이미 있는 것', 7, True, MUTE)
-        text(s, x + 0.2, 2.7, cw - 0.4, 0.3, have, 9.5, True, INK)
-        line(s, x + 0.2, 3.08, x + cw - 0.2, 3.08)
-        text(s, x + 0.2, 3.16, cw - 0.4, 0.3, biz, 15, True, ACC)
-        text(s, x + 0.2, 3.56, cw - 0.4, 0.6, scene, 8, False, SUB, spacing=1.05)
-    text(s, L, 2.45, 1.5, 1.7, '세입자는 평균\n3.7년 살고 다시 옮긴다\n\n2년 안에 이사 온 가구\n31.2%', 8.5, True, SUB, spacing=1.05)
-    bar_msg(s, 4.4, '이사 때 맞춘 일정표가 그 집의 첫 기록이 되고, 그 기록으로 다음 일을 먼저 챙긴다')
+PERSONA = ('지현네', '38세 맞벌이 · 초등 1학년 아이 · 수도권 아파트 전세 (11~13장 예시 가족)')
+SCENES = [  # (때, 지현네 장면)
+    ('전세 계약', '이삿날·잔금일이 정해짐'),
+    ('이사·입주', '업체 대여섯 곳 날짜 맞추기'),
+    ('입주 첫 달', '아이 방 책상·수납장, 인터넷 가입'),
+    ('살면서 1~2년', '하자 점검, 에어컨 냄새, 작은 고장'),
+    ('만기 3~6개월 전', '연장할지, 다음 집으로 갈지'),
+]
+ROADMAP = [  # (단계, 이름, 하는 일, 이 숫자가 증명되면 다음을 연다, 장면 시작·끝 칸, 표시)
+    ('지금', '이사 일정 자동 조율', '수도권 한 권역 10~15가구에서 업체 날짜를 맞추고, 바뀌면 다시 맞춘다',
+     '가족 연락 수가 줄고, 변경 처리가 빨라지고, 1건에 돈이 남는다', (0, 1), 'now'),
+    ('다음 ①', '입주 직후 구매와 가입', '새집 크기와 배송일에 맞춰 가구·가전을 사게 하고, 인터넷·렌탈 가입을 이어 준다',
+     '이사 고객 중 몇 %가 우리를 거쳐 사고 가입하는지', (2, 2), 'next'),
+    ('그다음 ②', '입주 1년, 사는 동안 관리', '하자 점검, 에어컨 세척, 작은 수리를 이사 때 쓴 업체에 다시 맡긴다',
+     '입주 6개월 안에 다시 문의하고, 2년 차에도 쓰는지', (3, 3), 'next'),
+    ('이어서 ③', '다음 이사', '계약 만기일을 알고 있어 다음 이사를 먼저 챙긴다(매물 중개는 안 함)',
+     '만기 알림에 답하고, 다음 이사도 맡기는지', (4, 4), 'next'),
+]
+OPTION = '보험과 매물은 3년 뒤에 본다. 위 단계가 숫자로 증명되고 대리점·중개사 제휴 조건이 확인되면 연다(지금 매출 숫자 없음)'
 
 
-def s14_ladder():
-    s = content('EXPANSION', '이사로 시작해, 같은 집의 다음 거래로 넓힌다',
-                '커머스와 가입은 첫 이사의 이익을 키우고, 보험·매물은 다음 이사 때 고객을 다시 데려오는 장치다',
-                '출처: 공정거래위원회 2025 실태조사(온라인쇼핑몰 실질수수료율, 아시아경제 인용), 아정당 감사보고서(DART, 2025), Porch 10-K FY2025, Frontdoor 10-K FY2023, KE Holdings 실적 보도. '
-                '보험 판매는 보험업법상 대리점 제휴, 매물은 중개사 제휴만. 단계 순서는 점검 뒤 확정')
-    n = len(LADDER); sw = (W - 0.06 * (n - 1)) / n
-    for i, (st, do, ev, tag) in enumerate(LADDER):
-        x = L + i * (sw + 0.06)
-        y = 1.6 + (n - 1 - i) * 0.2
-        h = 3.1 - y
-        fill = DARK if tag == 'now' else (ACC if tag == 'next' else LIGHT)
-        fc = WHITE if tag != 'later' else INK; sc = GREY1 if tag == 'now' else (LAV if tag == 'next' else SUB)
-        box(s, x, y, sw, h, fill, line=GREY1 if tag == 'later' else None, dash=tag == 'later')
-        text(s, x + 0.14, y + 0.1, sw - 0.25, 0.28, st, 12.5, True, fc)
-        text(s, x + 0.14, y + 0.4, sw - 0.25, 0.2, do, 8, True, sc, spacing=1.0)
-        if ev: text(s, x + 0.14, y + h - 0.4, sw - 0.25, 0.32, ev, 7, False, sc, anchor=MSO_ANCHOR.BOTTOM, spacing=1.0)
-    text(s, L, 3.2, W, 0.2, '같은 길을 간 회사', 9.5, True, SUB)
-    pw = (W - 0.16) / 3
-    for i, (co, how, num, src) in enumerate(PRECEDENTS):
-        x = L + i * (pw + 0.08)
-        box(s, x, 3.46, pw, 1.0, LIGHT)
-        text(s, x + 0.14, 3.52, pw - 0.25, 0.2, co, 9.5, True, INK)
-        text(s, x + 0.14, 3.73, pw - 0.25, 0.2, how, 7.5, False, SUB)
-        text(s, x + 0.14, 3.94, pw - 0.25, 0.42, num, 9.5, True, ACC, spacing=1.0)
-        text(s, x + pw - 1.3, 4.27, 1.2, 0.16, src, 6.5, False, MUTE, PP_ALIGN.RIGHT)
-    text(s, L, 4.55, W, 0.25, '이사 비중은 작아도 된다. 이사는 고객을 만나는 입구이고, 돈은 같은 집의 다음 거래에서 난다', 9.5, True, INK, PP_ALIGN.CENTER)
+def s13_roadmap():
+    s = content('EXPANSION · 로드맵', '지현네가 이사하고 사는 순서대로, 한 단계씩 넓힌다',
+                '다음 단계는 앞 단계 숫자가 나와야 연다. 그래서 연도를 못 박지 않았다',
+                '출처: 국토교통부 「2025년도 주거실태조사」(원문) · Porch Group Media 이사 가구 설문(2021·2016, 업체 설문, 국내 실측 없음) · 아정네트웍스 감사보고서 2025(DART) · 무빙패스·하이마트 보도. '
+                '페르소나는 v2 덱 9장 지현을 전세로 바꾼 예시. ① 이후는 가설, 게이트는 당사 설계')
+    # 페르소나 줄
+    box(s, L, 1.58, W, 0.3, DARK)
+    text(s, L + 0.14, 1.58, 0.8, 0.3, PERSONA[0], 10, True, WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, L + 0.85, 1.58, 4.6, 0.3, PERSONA[1], 8, False, GREY1, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, L + 5.2, 1.58, W - 5.34, 0.3, '전세 가구 절반(49.9%)이 최근 2년 안에 이사했고, 임차 평균 거주는 3.7년', 7.5, True, LAV, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE)
+    # 시간 축 + 장면
+    n = len(SCENES); cw = W / n; ay = 2.33
+    line(s, L, ay, R - 0.1, ay, GREY1, 1.5)
+    box(s, R - 0.16, ay - 0.08, 0.16, 0.16, GREY1, MSO_SHAPE.ISOSCELES_TRIANGLE).rotation = 90
+    for i, (when, scene) in enumerate(SCENES):
+        cx = L + i * cw + cw / 2
+        box(s, cx - 0.06, ay - 0.06, 0.12, 0.12, ACC if i < 2 else DARK, MSO_SHAPE.OVAL)
+        text(s, L + i * cw, 1.96, cw, 0.18, when, 8.5, True, INK, PP_ALIGN.CENTER)
+        text(s, L + i * cw, 2.43, cw, 0.18, scene, 6.5, False, SUB, PP_ALIGN.CENTER)
+    # 단계 카드
+    for (tag, name, do, gate, (a, b), kind) in ROADMAP:
+        x = L + a * cw + 0.04; w = (b - a + 1) * cw - 0.08; y, h = 2.7, 1.62
+        now = kind == 'now'
+        box(s, x, y, w, h, ACC if now else LIGHT)
+        fc = WHITE if now else INK; sc = LAV if now else SUB; ac = WHITE if now else ACC
+        text(s, x + 0.1, y + 0.07, w - 0.2, 0.16, tag, 7, True, sc if now else ACC)
+        text(s, x + 0.1, y + 0.25, w - 0.2, 0.24, name, 10.5 if now else 9.5, True, fc)
+        text(s, x + 0.1, y + 0.55, w - 0.2, 0.42, do, 6.5, False, fc if now else SUB, spacing=1.0)
+        line(s, x + 0.1, y + 1.0, x + w - 0.1, y + 1.0, LAV if now else LINE)
+        text(s, x + 0.1, y + 1.04, w - 0.2, 0.16, '이 숫자가 나오면 다음으로', 6, True, sc if now else MUTE)
+        text(s, x + 0.1, y + 1.21, w - 0.2, 0.38, gate, 7, True, ac, spacing=1.0)
+    # 커머스·가입 정직한 표시 + 고리
+    text(s, L, 4.34, W * 0.76, 0.24, '① 근거: 미국 이사 가구 40~51%가 가구·가전 구매, 48%가 새 인터넷 업체를 찾음(업체 설문) · 아정당 매출 2,195.7억·영업이익 166.1억 원(DART)\n'
+         '① 오늘의집 무빙패스와 하이마트가 이미 이사 고객을 잡고 있다. 우리는 그 집의 배송일과 크기에 맞춰 사게 한다', 6.5, True, SUB, spacing=1.0)
+    text(s, L + W * 0.76, 4.34, W * 0.24, 0.24, '③ 다음 집에서\n다시 이사 일정부터', 7, True, ACC, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE, spacing=1.0)
+    box(s, L, 4.63, W, 0.25, None, line=GREY1, dash=True)
+    text(s, L + 0.12, 4.63, W - 0.24, 0.25, OPTION, 7.5, True, SUB, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+
+
+def s14_precedents():
+    s = content('EXPANSION · 선례', '이사만 붙잡은 회사는 작게 끝났고, 큰 회사는 입구가 달랐다',
+                '그래서 우리는 이사 날짜보다 그 집의 일정과 조건을 쥐고 다음 일로 넘어간다',
+                '출처: Updater ASX 공시(2018-01-30, 1건당은 당사 계산), AppFolio 10-K FY2024, Porch 10-K FY2025(보험 서비스 매출 ÷ 연결 매출 4억 8,240만 달러), Frontdoor 10-K FY2023(직접 가입 채널), '
+                'KE Holdings 2025 실적 공시, 아정네트웍스 감사보고서 2025(DART). 회사 매출이지 시장 크기는 아님')
+    # 왼쪽: 반대 근거
+    lw = 3.05
+    text(s, L, 1.6, lw, 0.2, '먼저 말할 반대 근거: 이사가 본업인 회사', 9, True, WARN)
+    for i, (co, big, d, src) in enumerate(PRECEDENTS_SMALL):
+        y = 1.86 + i * 1.08
+        box(s, L, y, lw, 1.0, LIGHT)
+        text(s, L + 0.14, y + 0.07, lw - 0.28, 0.2, co, 9, True, INK)
+        text(s, L + 0.14, y + 0.28, lw - 0.28, 0.36, big, 17, True, SUB)
+        text(s, L + 0.14, y + 0.64, lw - 0.28, 0.3, d, 7, False, SUB, spacing=1.0)
+        text(s, L + lw - 1.6, y + 0.08, 1.48, 0.16, src, 6, False, MUTE, PP_ALIGN.RIGHT)
+    # 오른쪽: 넓힌 회사
+    rx = L + lw + 0.15; rw = R - rx; pw = (rw - 0.08) / 2
+    text(s, rx, 1.6, rw, 0.2, '넓힌 회사: 고객이 원래 지나가는 자리를 쥐었다', 9, True, ACC)
+    for i, (co, how, num, src) in enumerate(PRECEDENTS_BIG):
+        x = rx + (i % 2) * (pw + 0.08); y = 1.86 + (i // 2) * 1.08
+        box(s, x, y, pw, 1.0, LIGHT)
+        text(s, x + 0.12, y + 0.07, pw - 0.24, 0.2, co, 9, True, INK)
+        text(s, x + 0.12, y + 0.27, pw - 0.24, 0.18, how, 6.5, False, SUB)
+        text(s, x + 0.12, y + 0.48, pw - 0.24, 0.42, num, 8.5, True, ACC, spacing=1.0)
+        text(s, x + pw - 1.3, y + 0.08, 1.18, 0.16, src, 6, False, MUTE, PP_ALIGN.RIGHT)
+    bar_msg(s, 4.22, '이사 시점만 쥔 Updater는 1건에 약 1달러를 벌었다. 우리는 그 집의 일정과 조건을 쥔다', DARK, WHITE, 10, 0.42)
 
 
 # ════════════════════════ 15~17. BM (추후 확정: 확장 논리 점검 뒤 숫자를 넣는다) ════════════════════════
@@ -624,24 +687,24 @@ def bm_skeleton(label, title, sub, slots, note=None):
 
 
 def s15_bm():
-    bm_skeleton('BUSINESS MODEL', '고객은 무료, 돈은 일을 받는 업체와 판매자가 낸다',
-                '이사 고객에게는 받지 않고, 일이 끝난 업체·판매자에게 수수료를 받는다',
+    bm_skeleton('BUSINESS MODEL', '고객에게는 받지 않고, 일을 받은 업체와 판매자에게 받는다',
+                '수수료는 업체 일이 끝난 뒤에 받는다',
                 [('업체 수수료', '청소·부분시공 등 일이 끝난 뒤 받는 몫'), ('이사 연결', '허가 이사 업체 제휴, 개정 화물법 안에서 정함'),
                  ('커머스', '배송일·집 크기에 맞춘 구매의 판매자 수수료'), ('가입 연결', '인터넷·렌탈 가입·이전 연결 대가')],
                 '수수료율·정액은 확장 논리 점검 뒤 확정')
 
 
 def s16_unit():
-    bm_skeleton('UNIT ECONOMICS', '이사 1건의 계산서: 처리비와 고객 확보비를 넘는가',
-                '1건 매출에서 매니저 처리비를 빼고, 고객을 어디서 데려오느냐에 따라 남는 몫이 갈린다',
+    bm_skeleton('UNIT ECONOMICS', '이사 1건에서 처리비와 고객 확보비를 빼고도 돈이 남아야 한다',
+                '남는 돈은 매니저 처리비와, 고객을 어디서 데려오느냐에 따라 갈린다',
                 [('1건 매출', '업체 수수료 + 커머스 + 가입 연결'), ('처리비 뺀 몫', '매니저 1명이 한 달에 처리하는 건수가 좌우'),
                  ('광고로 온 고객', '확보비를 뺀 1건 몫'), ('제휴로 온 고객', '중개사·관리회사 제휴로 온 1건 몫')],
                 '흑자 조건(제휴 비중 · 매니저 처리 건수 · 커머스 수수료)은 BM 확정 때 함께 넣는다')
 
 
 def s17_3y():
-    s = bm_skeleton('FINANCIALS', '3년 숫자: 적자를 숨기지 않고, 흑자로 바뀌는 조건을 보인다',
-                    '매출·영업손익과, 어떤 조건이 맞으면 흑자로 바뀌는지를 같이 보인다',
+    s = bm_skeleton('FINANCIALS', '3년 동안 적자가 얼마인지, 무엇이 맞으면 흑자가 되는지 보인다',
+                    '매출과 영업손익, 흑자로 바뀌는 조건을 같이 적는다',
                     [('1년 차', '매출 · 영업손익'), ('2년 차', '매출 · 영업손익'), ('3년 차', '매출 · 영업손익 · 누적')],
                     '비교: 국내 주거·생활 플랫폼은 흑자까지 숨고 8년, 오늘의집 10년(DART)')
     return s
@@ -649,12 +712,12 @@ def s17_3y():
 
 # ════════════════════════ 18~19. 출구 · 마무리 ════════════════════════
 def s18_exit():
-    s = content('EXIT', '출구: 이사 시점 가입 회사가 약 3,000억 원에 팔렸다',
-                '국내 출구는 같은 업계 플랫폼·PE의 인수, 해외는 이사를 입구로 둔 회사가 상장했다',
+    s = content('EXIT', '이사 때 인터넷 가입을 받던 아정당이 약 3,000억 원에 팔렸다',
+                '국내에선 같은 업계 플랫폼과 사모펀드가 사 갔고, 해외에선 집 거래 시점을 잡은 회사가 상장했다',
                 '출처: 아정당 감사보고서(DART, 2025 매출·영업이익), 커넥트웨이브 인수 보도(2026-01, 이투데이·뉴스1·딜사이트), Porch SEC 공시(2020 SPAC), 시가총액은 2026-11-20 집계. '
                 '호갱노노·한샘은 언론')
     big = [('아정당 → 커넥트웨이브(MBK 계열)', '약 3,000억 원', '기업가치 · 51%를 약 1,500억 원에 인수(2026.1)', '이사 시점 인터넷·렌탈 가입 · 2025 매출 2,196억 · 영업이익 166억'),
-           ('Porch (미국)', '5.23억 달러', '2020 SPAC 상장 때 기업가치', '이사로 고객을 얻고 보험으로 확장 · 시가총액 약 26.2억 달러(2026.11)')]
+           ('Porch (미국)', '5.23억 달러', '2020 SPAC 상장 때 기업가치', '주택 검사관 소프트웨어로 고객을 얻고 보험으로 확장 · 시가총액 약 26.2억 달러(2026.11)')]
     bw = (W - 0.1) / 2
     for i, (co, num, d1, d2) in enumerate(big):
         x = L + i * (bw + 0.1)
@@ -669,7 +732,7 @@ def s18_exit():
         x = L + i * (bw + 0.1)
         box(s, x, 4.12, bw, 0.4, LIGHT)
         text(s, x + 0.2, 4.12, bw - 0.4, 0.4, t, 9, True, INK, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, L, 4.6, W, 0.22, '사는 쪽은 같은 업계 플랫폼과 PE. 이사 시점 고객을 가진 회사가 그 대상이다', 9.5, True, INK, PP_ALIGN.CENTER)
+    text(s, L, 4.6, W, 0.22, '사 가는 쪽은 같은 업계 플랫폼과 사모펀드다. 이사 고객을 가진 회사를 산다', 9.5, True, INK, PP_ALIGN.CENTER)
 
 
 def s19_close():
@@ -690,8 +753,8 @@ def s19_close():
         text(s, x + 0.15, 2.96, pw - 0.3, 0.28, t, 8.5, True, ACC, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
     box(s, L, 3.52, W, 1.25, DARK)
     text(s, L, 3.6, W, 0.22, 'ROOMOVE', 9, True, GREY1, PP_ALIGN.CENTER)
-    text(s, L, 3.84, W, 0.5, '이사로 시작해, 주거 라이프스타일 전 과정을', 22, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    text(s, L, 4.36, W, 0.3, '이삿날과 잔금일만 넣으면 업체 일정이 순서대로 잡히고, 하나가 밀리면 나머지가 같이 옮겨진다', 9, False, LAV, PP_ALIGN.CENTER)
+    text(s, L, 3.82, W, 0.5, '이사에서 시작해, 그 집의 다음 일까지 맡는다', 22, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    text(s, L, 4.34, W, 0.36, '이사 일정, 입주 직후 구매와 가입, 사는 동안 관리, 다음 이사 순서로 넓힌다. 보험과 매물은 숫자로 증명한 뒤에 본다', 9.5, True, LAV, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
 
 
 # ════════════════════════ 부록 ════════════════════════
@@ -711,8 +774,10 @@ def a1_sources():
             ('80.9%', '7', '엠브레인 이사 조사(2019-12, 1,000명)', '설문(오래됨)'),
             ('25.2% · 26.4% · 24.9% · 20.5%', '7·10·11', '소비자원 자료 인용 보도', '언론(원문 확인 필요)'),
             ('603 → 785 → 961건', '7·11', '서울시 누리집', '공식 자료'),
-            ('3.7년 · 31.2%', '13', '2025년도 주거실태조사(언론 인용)', '공식 통계'),
-            ('Porch 7.0%·63.7% · Frontdoor 73% · KE 154억 위안', '14', 'SEC 10-K, 실적 보도', '공시·언론'),
+            ('미국 이사 가구 40~51% 가구·가전 · 48% 인터넷', '13', 'Porch Group Media 2021·2016 설문', '업체 설문(국내 실측 없음)'),
+            ('아정당 2,195.7억·166.1억 · 54.7%', '13·14', '아정네트웍스 감사보고서 2025(DART)', '공시'),
+            ('Updater 1건 약 1달러 · MoveEasy 7,850만 달러', '14', 'ASX 공시 · AppFolio 10-K', '공시 · 당사 계산'),
+            ('Porch 55% · Frontdoor 73% · KE 154억 위안', '14', 'SEC 10-K(FY2025·FY2023), KE 실적 공시', '공시'),
             ('아정당 약 3,000억·51%·2,196억', '18', 'DART · 인수 보도(2026-01)', '공시·언론'),
             ('숨고 8년 · 오늘의집 10년', '17', 'DART(기존 노트)', '공시')]
     cw = [3.3, 0.6, 3.37, 1.6]
@@ -721,11 +786,12 @@ def a1_sources():
     for j, h in enumerate(hdr):
         text(s, x + 0.06, 1.58, cw[j], 0.16, h, 7, True, MUTE); x += cw[j]
     for i, r in enumerate(rows):
-        y = 1.76 + i * 0.193
-        if i % 2 == 0: box(s, L, y, W, 0.193, LIGHT)
+        y = 1.76 + i * 0.178
+        if i % 2 == 0: box(s, L, y, W, 0.178, LIGHT)
         x = L
         for j, t in enumerate(r):
-            text(s, x + 0.06, y, cw[j] - 0.08, 0.193, t, 6.5, j == 0, INK if j == 0 else SUB, anchor=MSO_ANCHOR.MIDDLE); x += cw[j]
+            if j == 1: t = pg(t)
+            text(s, x + 0.06, y, cw[j] - 0.08, 0.178, t, 6.5, j == 0, INK if j == 0 else SUB, anchor=MSO_ANCHOR.MIDDLE); x += cw[j]
 
 
 def a2_assumptions():
@@ -734,7 +800,7 @@ def a2_assumptions():
                 'BM 가정(수수료율·매니저 처리 건수·제휴 비중·확보비)은 BM 확정 때 이 장에 더한다')
     rows = [('28조 원 계산', '(가구·조명 1만 8천 + 가전 3만 4천 + 가전 수리·렌탈 1만 5천 + 가사서비스 1만 + 집 수리 2만 7천) = 월 10만 4천 원 × 12 × 일반가구 2,249.5만 = 약 28.1조 원. 반올림 오차 최대 ±0.7조', '당사 계산'),
             ('28조에서 뺀 것', '이사·중개보수·인테리어 공사(공식 금액 없음), 온라인 가구·가전 거래액(겹침), 건축물 유지·보수 13.8조(비주거 포함 전망치), 월세·관리비(주거비)', '원칙'),
-            ('예시 가족', '수도권 아파트 → 아파트, 30대 부부·아이 1명. 이삿날 3/14(토), 잔금일 3/13(금) → 3/16으로 밀림. 맡길 일 5개(이사·입주청소·침대·소파 배송·인터넷 이전·에어컨 이전)', '예시'),
+            ('예시 가족', '수도권 아파트 → 아파트, 30대 부부·아이 1명. 이삿날 3/14(토), 잔금일 3/13(금) → 3/16으로 밀림. 맡길 일 5개(이사·입주청소·침대·소파 배송·인터넷 설치·에어컨 이전)', '예시'),
             ('‘업체 대여섯 곳’ · ‘전화 다섯 통’', '예시 가족의 맡길 일 수 기준. 실제 연락 수는 MVP에서 잰다', '예시'),
             ('순서 규칙', '청소는 짐 들어오기 전 · 인터넷·에어컨은 이사 당일 오후 · 가구 배송은 이사 다음 날 이후', '당사 설계'),
             ('MVP 범위', '수도권 한 권역 10~15가구. 앱이 초안을 만들고 매니저가 업체 확정·변경을 전화로 처리(예외만 사람)', '당사 계획'),
@@ -758,8 +824,10 @@ def a3_check():
             ('바뀐 일정을 맡는 국내 서비스 유무', '4·12', '공개 자료로 확인 안 됨', '무빙패스·짐싸·홈닉 앱 가입·고객센터 문의'),
             ('20대 이동률 24.3%, 전월세 신고 30일', '5·6', '언론 인용', '국가데이터처·법령 원문'),
             ('체크리스트 42개 중 28개·15곳', '6', '업체 자료 + 당사 집계', '설문 ‘직접 연락한 곳’'),
-            ('가입 연결·보험·매물의 1건 몫', '14·15', '빈칸(매출 0으로 둠)', '통신·렌탈·법인보험대리점 제휴 조건, 법 검토'),
-            ('BM 숫자 전체(15~17장)', '15·16·17', 'BM 추후 확정', '확장 논리 점검 뒤 BM v4 빌더로'),
+            ('가입 연결·보험·매물의 1건 몫', '13·15', '빈칸(매출 숫자 없음)', '통신·렌탈·법인보험대리점 제휴 조건, 법 검토'),
+            ('국내 이사 가구의 가구·가전 구매·인터넷 가입률', '13', '빈칸(미국 업체 설문만)', '이사 1년 내 경험자 설문'),
+            ('구매·가입 연결률 · 6개월 재문의율 · 만기 응답률', '13', '빈칸(가설)', 'MVP 가구 추적'),
+            ('BM 숫자 전체(20~22장)', '15·16·17', 'BM 추후 확정', '확장 논리 점검 뒤 BM v4 빌더로'),
             ('MVP 목표 값(연락 수)', '12·19', '빈칸', '첫 측정 뒤 정함')]
     cw = [3.0, 1.05, 2.0, 2.82]
     hdr = ['숫자', '장', '지금', '채우는 방법']
@@ -767,16 +835,26 @@ def a3_check():
     for j, h in enumerate(hdr):
         text(s, x + 0.08, 1.58, cw[j], 0.18, h, 7.5, True, MUTE); x += cw[j]
     for i, r in enumerate(rows):
-        y = 1.8 + i * 0.3
-        box(s, L, y, W, 0.27, LIGHT)
+        y = 1.8 + i * 0.255
+        box(s, L, y, W, 0.235, LIGHT)
         x = L
         for j, t in enumerate(r):
-            text(s, x + 0.08, y, cw[j] - 0.1, 0.27, t, 7.5, j == 0, INK if j == 0 else (WARN if j == 2 and '빈칸' in t else SUB), anchor=MSO_ANCHOR.MIDDLE); x += cw[j]
+            if j == 1: t = pg(t)
+            text(s, x + 0.08, y, cw[j] - 0.1, 0.235, t, 7, j == 0, INK if j == 0 else (WARN if j == 2 and '빈칸' in t else SUB), anchor=MSO_ANCHOR.MIDDLE); x += cw[j]
 
 
-SLIDES = [s01_cover, s02_market, s03_shift, s04_gap, s05_why_often, s06_why_tangled, s07_problem,
+D = lambda *a: (lambda: divider(*a))
+SLIDES = [s01_cover,
+          D('01 · MARKET', '집 일을 이어 주는 회사가 커지고 있다', '왜 지금 이 시장인가'),
+          s02_market, s03_shift, s04_gap,
+          D('02 · WHY MOVING & PROBLEM', '왜 이사부터 시작하나', '이사는 2년마다 돌아오고, 그때마다 일정이 꼬인다'),
+          s05_why_often, s06_why_tangled, s07_problem,
+          D('03 · SOLUTION', '날짜 두 개만 넣으면 일정이 잡힌다', '하나가 밀려도 다시 전화할 일이 없다'),
           s08_solution, s09_before_after, s10_aha, s11_house, s12_why_us,
-          s13_bridge, s14_ladder, s15_bm, s16_unit, s17_3y, s18_exit, s19_close,
+          D('04 · EXPANSION', '이사에서 시작해, 그 집의 다음 일까지 맡는다', '한 단계씩, 숫자로 증명하면서 넓힌다'),
+          s13_roadmap, s14_precedents,
+          D('05 · BUSINESS MODEL & EXIT', '돈을 버는 방법과 출구', 'BM 숫자는 확장 순서를 정한 뒤 채운다'),
+          s15_bm, s16_unit, s17_3y, s18_exit, s19_close,
           a1_sources, a2_assumptions, a3_check]
 for f in SLIDES: f()
 prs.part.rename_slide_parts([sid.rId for sid in prs.slides._sldIdLst])
