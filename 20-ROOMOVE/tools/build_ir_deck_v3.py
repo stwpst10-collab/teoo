@@ -255,7 +255,7 @@ def s01_cover():
         elif t == '나의 집을 이해하는 홈매니저':
             set_text(sh, '이삿날만 넣으면,', 24)
             p2 = copy.deepcopy(sh.text_frame.paragraphs[0]._p); sh.text_frame._txBody.append(p2)
-            sh.text_frame.paragraphs[1].runs[0].text = '여섯 업체 날짜가 맞춰집니다'   # 소비자 말 '날짜 맞추기'(12-03)
+            sh.text_frame.paragraphs[1].runs[0].text = '모든 게 자동으로 처리되는 루무브'   # 사용자가 창에서 직접 고침(2026-12-03, 이전 '여섯 업체 날짜가 맞춰집니다')
         elif t in ('AI 주거라이프사이클 플랫폼', 'AI 기반 공간 솔루션 및 주거 커머스'):
             set_text(sh, IDENTITY[0], 13)   # 두 줄로 나눠 오른쪽 도식과 안 겹치게. 맺음 장과 같은 정체성 한 줄
             p2 = copy.deepcopy(sh.text_frame.paragraphs[0]._p); sh.text_frame._txBody.append(p2)
@@ -870,7 +870,8 @@ def s07_problem():
 
 # ════════════════════════ 8~12. SOLUTION ════════════════════════
 def s08_solution():
-    s = content('SOLUTION', '이삿날만 넣으면 업체 일정이 순서대로 잡힙니다',
+    s = content('SOLUTION', '이삿날만 넣으면 계획과 실행 일정이 순서대로 잡힙니다',   # 사용자가 창에서 직접 고침(2026-12-03)
+               
                 '하나가 밀리면 나머지는 자동으로 맞춰지고, 업체는 새집 배치도를 받고 옵니다',   # 12-03 밤 사용자 '솔루션은 그대로': 레드팀 전 부제로 되돌림
                 '화면은 설명용 목업, 날짜·층수·인테리어 시공 기간(부분 시공 3일)은 예시 가족(수도권 아파트 전세 세입자 가족, 30대 부부·아이 1명) 기준. 1단계(MVP)에서는 업체 확정을 매니저가 전화로 받고 고객 화면은 같음. 스캔 인식은 MVP 구현 범위 확인 필요')
     # 입력 화면
