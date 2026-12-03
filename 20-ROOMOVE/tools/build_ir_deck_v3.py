@@ -51,6 +51,8 @@
   '관리는 더 복잡해졌습니다' 줄(인테리어 피해구제 467→795건, 에어컨 청소 놓침 61.6% 숨고 자체 조사), 맞벌이 78% 시간 부족, 띠 '맡길 업체는 늘었지만 날짜는 가족이 맞춥니다'.
   사용자가 창에서 고친 표지 한 줄('스캔 한번이면 이사가 해결됩니다.')과 간지 04('이사에서 시작해, 사는 동안과 다음 집까지 맡습니다')를 빌더에 반영,
   매물은 '숫자 확인 뒤·3년 차' 선택지에서 빼고 ③ 다음 이사 때 중개사 제휴로(직접 중개 안 함). 보험·기기 연동만 숫자 확인 뒤
+2026-12-03 사용자 "NeedUs 액션플랜도 넣어 주면 BM 설명할 때 좋겠다": BM 수익원 장 뒤에 액션 플랜 1장(s15a_action, 시기 5칸 × 할 일·매출 줄·게이트·사람).
+  값은 5년 BM 단순판(기본안). 맺음 장은 첫 칸(다음 6개월) 상세로 역할을 나눔. 39장(본문 32·부록 5·보관 1·내부 1)
 사용: python build_ir_deck_v3.py [원본 v2.pptx] [출력 v3.pptx]"""
 import sys, copy, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1279,7 +1281,62 @@ def s15_bm():
         bw = (rw - 0.75) * v / 2.39
         box(s, rx + 0.12, y + 0.16, max(bw, 0.03), 0.11, ACC if i == 0 else GREY2)
         text(s, rx + 0.16 + bw, y + 0.1, 0.55, 0.2, f'{v:.2f}', 7.5, True, WHITE)
-    bar_msg(s, 4.38, '일정표, 새집에 가구 미리 놓아 보기, 업체 추천은 무료입니다. 이 구조로 이사 1건을 맡으면 얼마가 남는지 보겠습니다', DARK, WHITE, 9.5)
+    bar_msg(s, 4.38, '일정표, 새집에 가구 미리 놓아 보기, 업체 추천은 무료입니다. 이 매출 줄을 언제, 무엇을 확인하고 여는지 보겠습니다', DARK, WHITE, 9.5)
+
+
+# 액션 플랜(2026-12-03 사용자 "NeedUs 장표에 액션플랜이 있던데 BM 설명할 때 좋을 것 같다"). BM 수익원 장 바로 뒤.
+# NeedUs 구조만 참고: 1/3/5 로드맵(시기 열 × 단계 이름·매출 줄·목표 지표) + 1년 액션플랜(시기 축 × 할 일). 문구는 베끼지 않음.
+# 값: 산출물/ROOMOVE 5년 BM 단순판 2026-12-03.xlsx(기본안, 장표값 md 0절). 매출 줄 시작 시기는 BM_ROWS·단순판과 1:1.
+# 역할 나눔: 이 장 = 5년 전체 순서와 게이트, 맺음 장(s19_close) = 첫 칸(다음 6개월) 상세
+ACTION = [  # (시기, 할 일, 새로 여는 매출 줄, 다음 단계를 여는 숫자, 사람·이사·매출(기본안))
+    ('0~6개월 · MVP', '수도권 한 권역 10~15가구의 여섯 업체 날짜를 맞추고, 바뀌면 다시 조율합니다',
+     '① 청소·에어컨·부분 시공 연결 수수료, 인터넷 가입 연결, 가족 이용료 시험(2만 원)',
+     '이사 1건 공헌이익 0보다 큼', '고정 4명, 매니저 1명'),
+    ('6~12개월', '같은 권역에서 이사를 늘리고, 입주 반년 된 가족에게 이사 때 왔던 업체를 다시 연결합니다',
+     '② 세척·방역·점검 업체 관리 연결 수수료',
+     '6개월 안 재문의', '1년 차 이사 154건\n매출 약 0.1억 원'),
+    ('2년 차', '수도권으로 넓히고, 중개사·관리회사 제휴로 가족을 데려옵니다',
+     '① 이사 업체 월 구독, ② 관리 업체 월 멤버십, ③ 가구·가전 맞춤 추천 제휴(주문의 3%)',
+     '12개월 안 재구매', '고정 5명, 매니저 약 4명\n이사 1,106건, 매출 1.3억 원'),
+    ('3년 차', '제휴로 오는 이사를 늘리고, 매니저는 예외만 맡도록 조율을 자동화합니다',
+     '새 줄 없이 ①~③을 키웁니다. 이사 건수는 SOM 연 3,510건에서 멈춥니다',
+     '관리 고객 2년 차에도 유지', '고정 6명, 매니저 약 9명\n이사 3,510건, 매출 4.1억 원'),
+    ('4~5년 차', '만기를 앞둔 가족에게 다음 이사를 먼저 안내하고, 다음 집 매물은 중개사 제휴로 잇습니다',
+     '④ 다음 이사 재이용, ⑤ 중개사 월 정액 제휴료(10곳 → 20곳, 직접 중개 안 함)',
+     '다음 이사 재이용', '인원과 이사 건수는 그대로\n매출 4.5억 → 4.9억 원'),
+]
+
+
+def s15a_action():
+    s = content('BUSINESS MODEL · 액션 플랜', '앞 단계 숫자를 확인한 뒤에 다음 매출을 엽니다',
+                '이사 건수가 멈추는 4~5년 차에는 이미 이사한 가족에게서 매출이 늘어납니다',
+                '자료: 당사 추정(5년 BM 단순판 2026-12-03, 기본안). 매니저 수 = 이사 건수 ÷ (1명 월 처리 건수 × 12). '
+                '흑자 조건에서는 3년 차 고정 4명, 매니저 약 4명. 5년 차 매출 중 이미 이사한 가족 몫 28%. 통과 기준은 첫 측정 뒤 정하고, 보험·기기 연동은 다섯 숫자를 본 뒤 정한다')
+    bm_tag(s)
+    lw = 0.92; n = len(ACTION); cw = (W - lw) / n; x0 = L + lw
+    # 시기 띠(셰브런, 첫 칸만 진하게)
+    y = 1.6; hh = 0.3
+    for i, a in enumerate(ACTION):
+        sh = box(s, x0 + i * cw, y, cw + (0.06 if i < n - 1 else 0), hh, DARK if i == 0 else LINE, MSO_SHAPE.PENTAGON if i == 0 else MSO_SHAPE.CHEVRON)
+        text(s, x0 + i * cw + (0.06 if i == 0 else 0.16), y, cw - 0.2, hh, a[0], 8, True, WHITE if i == 0 else INK, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    text(s, L, y, lw - 0.06, hh, '시기', 7.5, True, MUTE, anchor=MSO_ANCHOR.MIDDLE)
+    rows = [('할 일', 0.6, 1, LIGHT, INK, 7, False), ('새로 여는\n매출 줄', 0.62, 2, LAV, ACC, 7, True),
+            ('다음 단계를\n여는 숫자', 0.36, 3, None, INK, 7.5, True), ('사람 · 이사 · 매출\n(기본안)', 0.5, 4, LIGHT, SUB, 7, False)]
+    y += hh + 0.07
+    for k, (lab, rh, j, fill, fc, sz, bold) in enumerate(rows):
+        text(s, L, y, lw - 0.06, rh, lab, 7.5, True, ACC if j == 2 else INK, anchor=MSO_ANCHOR.MIDDLE, spacing=0.95)
+        for i, a in enumerate(ACTION):
+            x = x0 + i * cw + 0.03; w = cw - 0.06
+            if j == 3:   # 게이트: 둥근 칸, 첫 칸만 진하게
+                box(s, x, y + 0.03, w, rh - 0.06, DARK if i == 0 else WHITE, MSO_SHAPE.ROUNDED_RECTANGLE, None if i == 0 else ACC)
+                text(s, x + 0.04, y + 0.03, w - 0.08, rh - 0.06, a[j], sz, True, WHITE if i == 0 else ACC, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=0.95)
+                if i < n - 1: box(s, x + w - 0.005, y + rh / 2 - 0.05, 0.07, 0.1, ACC, MSO_SHAPE.ISOSCELES_TRIANGLE).rotation = 90
+            else:
+                box(s, x, y, w, rh, fill)
+                text(s, x + 0.06, y, w - 0.12, rh, a[j], sz, bold, fc, anchor=MSO_ANCHOR.MIDDLE, spacing=1.0)
+        y += rh + 0.05
+    text(s, x0, y - 0.02, W - lw, 0.18, f'첫 칸(다음 6개월)은 {NO["s19_close"]}장에서 자세히 말씀드립니다', 6.5, False, MUTE, PP_ALIGN.LEFT)
+    bar_msg(s, 4.38, '첫 숫자는 이사 1건에서 돈이 남는지입니다. 3년 차 기준으로 1건을 보겠습니다', DARK, WHITE, 9.5)
 
 
 UNIT_REV = [('입주청소 업체', '22,050'), ('인테리어 부분 시공 업체', '32,400'), ('에어컨 설치 업체', '13,500'), ('인터넷 가입 연결', '20,000'),
@@ -1476,7 +1533,7 @@ def a1_sources():
             ('직방 홈IoT 사업양수 현금 770억 원 · 하드웨어 매출 448 → 379억 원', 's20b_cycle', '직방 감사보고서 2022·2025(DART)', '공시'),
             ('아정당 약 3,000억·51%', 's18_exit', 'DART · 인수 보도(2026-01)', '공시·언론'),
             ('숨고 8년 · 오늘의집 10년', 's17_3y', 'DART(기존 노트)', '공시'),
-            ('BM 숫자(매출·손익·1건·LTV)', 's15_bm s16_unit s17_3y s17b_ltv', '3개년 BM v5 · IR BM v3 장표값(12-03)', '당사 추정'),
+            ('BM 숫자(매출·손익·1건·LTV·5년 액션 플랜)', 's15_bm s15a_action s16_unit s17_3y s17b_ltv', '3개년 BM v5 · 5년 BM 단순판 · IR BM v3 장표값(12-03)', '당사 추정'),
             ('CJ 계열 사업 · 그룹 활용 · 78.4%', 's02a_why_spend s12b_bridge s21a_cj_market', '팀 피드백 대응 근거(2026-12-03) 1·2·4절', '공시 · 누리집 · 업체 자료 · 당사 추정')]
     cw = [3.3, 0.6, 3.37, 1.6]
     hdr = ['숫자', '장', '출처', '근거 강도']
@@ -1632,7 +1689,7 @@ SLIDES = [s01_cover,
           SEC03, s08_solution, s09_before_after, s10_aha, s11_house, s12_why_us,    # 솔루션(그대로) → 왜 우리
           SEC04, s05a_space_change, s12b_bridge,                                    # 다리: 이사 때 만든 것 → 남는 기록
           s13_roadmap, s14_precedents, s14b_bookend, s20b_cycle, s21a_cj_market,    # 확장 청사진
-          SEC05, s15_bm, s16_unit, s17_3y, s17b_ltv,                                # BM(v5)
+          SEC05, s15_bm, s15a_action, s16_unit, s17_3y, s17b_ltv,                   # BM(v5) + 액션 플랜(5년 단순판)
           s18a_hypotheses, s19_close,                                               # 가설 → 맺음
           a1_sources, a2_assumptions, a3_check, s18_exit, s05_why_entry,            # 부록
           archive_divider,
