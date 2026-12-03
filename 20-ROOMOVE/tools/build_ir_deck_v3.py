@@ -45,6 +45,8 @@
 2026-12-03 밤 최종 통합(사용자 "일어나면 바로 발표할 수 있게"): 구분 장·영어 라벨 빼고 헤드라인과 띠로 이어지는 흐름, 소비자 말(리서치/소비자 언어 2026-12-03),
   논리 점검(없다 → 찾지 못했다, 가장 많은 → 이삿날 하루에 몰림, 데이터 → 배치·설비·시공 기록과 업체 약속 기록, IoT 연동·중개사 제휴), 근거 점검 정정값(34곳·20배·770억·HomeServe·29%),
   BM v5(장표값 2026-12-03) + LTV 장, 출구·시작점 비교는 부록, 구분 장 다섯은 맨 끝 '보관 장표'. 노트는 ir_deck_v3_notes.py(함수 이름 기준)
+2026-12-03 사용자 "흐름에 맞게 간지를 넣어서 수정해 봐": 전환점 다섯 곳에 문장형 간지(01 집에 쓰는 돈… ~ 05 돈 버는 방법과 다음 6개월),
+  보관의 옛 구분 장 다섯은 지움, 맨 끝에 내부 확인용 '발표 흐름 한눈에'(38장: 본문 31·부록 5·보관 1·내부 1)
 사용: python build_ir_deck_v3.py [원본 v2.pptx] [출력 v3.pptx]"""
 import sys, copy, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -168,7 +170,7 @@ BODY_LABELS = False   # 2026-12-03 밤 사용자 "유기적인 흐름": 본문 �
 
 
 def content(label, title, sub, src):
-    if not BODY_LABELS and not label.startswith(('부록', '보관')): label = None
+    if not BODY_LABELS and not label.startswith(('부록', '보관', '내부')): label = None
     sl = prs.slides.add_slide(LAYOUT)
     for ph in list(sl.placeholders):
         i = ph.placeholder_format.idx
@@ -1531,7 +1533,7 @@ D = lambda *a: (lambda: divider(*a))
 
 def archive_divider():
     """'보관 장표' 구분 장(검정 바탕). 이 뒤의 장은 본문에서 뺀 것이다(2026-12-03 사용자: 지우지 말고 맨 끝에 구분해 모음)."""
-    divider('보관', '보관 장표(본문에서 뺀 것)', '본문 흐름에서 뺀 구분 장 다섯 장입니다. 지우지 않고 여기에 모았습니다')
+    divider('보관', '보관 장표(본문에서 뺀 것)', '본문에서 뺀 장을 지우지 않고 여기에 모읍니다. 옛 구분 장 다섯은 흐름을 말하는 간지로 바꿔 본문에 다시 넣었습니다')
 
 
 def archived(f):
@@ -1541,28 +1543,82 @@ def archived(f):
     return g
 
 
-def old_div(key, *a):
-    g = archived(lambda: divider(*a)); g.__name__ = key
+def sec(key, no, title, sub):
+    """본문 간지(2026-12-03 사용자 "흐름에 맞게 간지를 넣어서"). v2 구분 장 디자인 그대로, 번호 + 흐름을 말하는 제목 + 앞 구간을 받아 다음을 여는 부제."""
+    g = lambda: divider(no, title, sub); g.__name__ = key; g.sec = (no, title, sub)
     return g
 
 
-# 2026-12-03 밤 최종 순서(사용자 "장표를 인위적으로 나눌 필요 없다. 유기적인 흐름으로"): 구분 장과 영어 섹션 라벨을 본문에서 빼고,
-# 헤드라인과 아래 띠 문장만 이어 읽어도 이야기가 되게 했다. 출구·시작점 비교는 부록, 구분 장 다섯은 맨 끝 '보관 장표'로.
+SEC01 = sec('sec01', '01', '집에 쓰는 돈과 맞춰지지 않는 업체 일정',
+            '집은 손이 더 가고 돈도 많이 쓰지만, 여러 업체의 날짜를 함께 맞춰 주는 곳은 찾지 못했습니다')
+SEC02 = sec('sec02', '02', '이삿날 하루에 몰리는 업체 여섯 곳',
+            '업체 날짜가 이삿날 하루에 몰리기 때문에, 이사하는 가족 지현네의 문제부터 봅니다')
+SEC03 = sec('sec03', '03', '이삿날 하나로 맞추는 여섯 업체 일정',
+            '지현네가 혼자 맞추던 여섯 업체 날짜를, 이삿날 하나만 받아 저희가 맞추고 바뀌면 다시 맞춥니다')
+SEC04 = sec('sec04', '04', '이사 다음에도, 집 구할 때부터 다음 이사까지',
+            '이사 때 만든 배치도와 날짜 맞추기를 입주 뒤 관리와 다음 이사에 다시 쓰고, 앞 단계 숫자를 확인한 뒤 한 단계씩 넓힙니다')
+SEC05 = sec('sec05', '05', '돈 버는 방법과 다음 6개월',
+            '이렇게 넓히는 동안 누가 돈을 내는지, 그리고 다음 6개월에 어떤 숫자부터 확인할지 말씀드립니다')
+# 간지 사이 '왜 다음으로 넘어가는지'(맨 끝 발표 흐름 한 장에 씀)
+WHY_NEXT = {'sec01': '업체 날짜가 이삿날 하루에 몰리니 이사부터 봅니다',
+            'sec02': '지현네가 혼자 맞추는 여섯 업체 날짜를 저희가 맞춥니다',
+            'sec03': '이사 때 만든 배치도와 일정을 살면서 다시 씁니다',
+            'sec04': '넓히는 동안 누가 돈을 내고 무엇부터 확인할지 봅니다',
+            'sec05': '맺음 뒤에는 부록과 보관 장표입니다'}
+
+
+def s99_flow():
+    """맨 끝 '발표 흐름 한눈에'(사용자 2026-12-03: 나만 파악하려는 것, 맨 밑에 한 장). 발표에 쓰지 않음.
+    간지 구간 다섯을 열로, 열마다 장 번호·헤드라인 한 줄, 열 사이 화살표, 열 아래 '왜 다음으로'."""
+    s = content('내부 확인용 · 발표에 쓰지 않음', '발표 흐름 한눈에',
+                '간지 다섯 구간과 장마다 헤드라인 한 줄입니다. 화살표 아래 문장이 다음 구간으로 넘어가는 이유입니다',
+                f"헤드라인은 각 장 제목 그대로, 장 번호는 이 판 기준(간지 포함 {len(SLIDES)}장). 맺음 뒤 부록 {pages('a1_sources s05_why_entry', '~')}장(출처·가정·확인할 것·출구·시작점 비교), 보관 {NO['archive_divider']}장")
+    groups, cur = [], None
+    for i, f in enumerate(SLIDES):
+        if f is a1_sources: break
+        if hasattr(f, 'sec'):
+            cur = (f, []); groups.append(cur); continue
+        sl = prs.slides[i]
+        head = '표지' if f is s01_cover else next((ph.text_frame.text for ph in sl.placeholders if ph.placeholder_format.idx == 0), f.__name__)
+        (cur[1] if cur else (groups.append((None, [])) or groups[-1][1])).append((i + 1, head.replace('\n', ' ').replace('\x0b', ' ')))
+    if groups[0][0] is None:                      # 표지는 첫 구간 앞에 붙인다
+        pre = groups.pop(0)[1]; groups[0][1][:0] = pre
+    n = len(groups); gap = 0.2; cw = (W - gap * (n - 1)) / n; y0, ybot = 1.62, 4.3
+    for k, (g, items) in enumerate(groups):
+        x = L + k * (cw + gap); no, title, sub = g.sec
+        box(s, x, y0, cw, 0.5, DARK)
+        text(s, x + 0.06, y0 + 0.03, cw - 0.12, 0.16, f'{no} · {NO[g.__name__]}장', 6.5, True, GREY1)
+        text(s, x + 0.06, y0 + 0.17, cw - 0.12, 0.32, title, 7.5, True, WHITE, spacing=0.95)
+        y = y0 + 0.56
+        for pno, head in items:
+            lines = max(1, -(-len(head) // 17))
+            h = 0.115 * lines + 0.04
+            text(s, x, y, 0.2, 0.14, str(pno), 6.5, True, ACC)
+            text(s, x + 0.2, y, cw - 0.2, h, head, 6.2, False, INK, spacing=0.95)
+            y += h + 0.02
+        box(s, x, ybot, cw, 0.36, LAV)
+        text(s, x + 0.06, ybot, cw - 0.12, 0.36, '→ ' + WHY_NEXT[g.__name__], 6.5, True, ACC, anchor=MSO_ANCHOR.MIDDLE, spacing=0.95)
+        if k < n - 1:
+            ar = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + cw + 0.03), Inches(y0 + 0.15), Inches(gap - 0.06), Inches(0.2))
+            ar.fill.solid(); ar.fill.fore_color.rgb = ACC; ar.line.fill.background(); noshadow(ar)
+
+
+
+# 2026-12-03 밤 최종 순서(사용자 "장표를 인위적으로 나눌 필요 없다. 유기적인 흐름으로"): 영어 섹션 라벨을 본문에서 빼고,
+# 헤드라인과 아래 띠 문장만 이어 읽어도 이야기가 되게 했다. 출구·시작점 비교는 부록.
+# 2026-12-03 사용자 "흐름에 맞게 간지를 넣어서 수정해 봐": 이야기 전환점 다섯 곳에 문장형 간지(SEC01~05)를 다시 넣고,
+# 보관에 있던 옛 구분 장 다섯(MARKET/PROBLEM…)은 지움. 본문 영어 꼬리표는 그대로 뺌. 맨 끝에 내부용 '발표 흐름 한눈에'.
 SLIDES = [s01_cover,
-          s02a_why_spend, s02_market, s03b_incumbents, s03_shift, s04_gap,          # 시장 → 강자의 구멍 → 연결 플랫폼 → 다시 맞춰 주는 곳 없음
-          s05b_why_often, s07_problem,                                              # 그래서 이사 → 지현네
-          s08_solution, s09_before_after, s10_aha, s11_house, s12_why_us,           # 솔루션(그대로) → 왜 우리
-          s05a_space_change, s12b_bridge,                                           # 다리: 이사 때 만든 것 → 남는 기록
+          SEC01, s02a_why_spend, s02_market, s03b_incumbents, s03_shift, s04_gap,   # 시장 → 강자의 구멍 → 연결 플랫폼 → 다시 맞춰 주는 곳 없음
+          SEC02, s05b_why_often, s07_problem,                                       # 그래서 이사 → 지현네
+          SEC03, s08_solution, s09_before_after, s10_aha, s11_house, s12_why_us,    # 솔루션(그대로) → 왜 우리
+          SEC04, s05a_space_change, s12b_bridge,                                    # 다리: 이사 때 만든 것 → 남는 기록
           s13_roadmap, s14_precedents, s14b_bookend, s20b_cycle, s21a_cj_market,    # 확장 청사진
-          s15_bm, s16_unit, s17_3y, s17b_ltv,                                       # BM(v5)
+          SEC05, s15_bm, s16_unit, s17_3y, s17b_ltv,                                # BM(v5)
           s18a_hypotheses, s19_close,                                               # 가설 → 맺음
           a1_sources, a2_assumptions, a3_check, s18_exit, s05_why_entry,            # 부록
           archive_divider,
-          old_div('div01', '01 · MARKET', '주거 서비스를 업체와 이어 주는 회사의 성장', '집은 손이 더 가고, 업체를 이어 주는 회사가 크고 있습니다'),
-          old_div('div02', '02 · PROBLEM', '이사하는 지현네가 겪는 문제', '2년마다 이사하는 전세 가족이 업체 여섯 곳의 날짜를 혼자 맞춥니다'),
-          old_div('div03', '03 · SOLUTION', '이삿날 하나로 잡는 업체 여섯 곳의 일정', '인테리어부터 가구 배송까지 새집 배치대로 맞추고, 하나가 바뀌어도 나머지는 자동으로 맞춰집니다'),
-          old_div('div04', '04 · EXPANSION', '이사에서 시작해 다음 집을 구할 때까지', '이사에서 쌓은 배치와 일정 역량으로, 앞 단계 숫자를 확인한 뒤 넓힙니다'),
-          old_div('div05', '05 · BUSINESS MODEL & EXIT', '돈을 버는 방법과 출구', '이사 업체는 월 구독, 다른 업체는 완료 뒤 수수료, 가족은 원할 때만 냅니다')]
+          s99_flow]                                                                 # 내부 확인용 발표 흐름 한 장
 NO = {f.__name__: i for i, f in enumerate(SLIDES, 1)}
 
 
