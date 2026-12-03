@@ -2,7 +2,7 @@
 """ROOMOVE 5년 BM 단순판 (2026-12-03, 상위 탭 지시: "엑셀은 최대한 가정을 단순하게, 바로바로 손익 따져볼 수 있게")
 
 - 시트 두 장(기본안 / 흑자 조건), 구조는 같고 노란 칸 값만 다름. 드롭다운·민감도·코호트 시트 없음
-- 노란 가정 16줄 → 그 아래 5년 손익표(매출 단계 5줄 → 합계 → 비용 → 영업손익 → 누적) → 비중·흑자 전환 연도 → 1가구 5년 계단
+- 노란 가정 17줄(2026-12-03 AI 자동 처리: 사람만 처리 건수 + 연도별 AI 비율 → 실효 처리 건수 계산 줄) → 그 아래 5년 손익표(매출 단계 5줄 → 합계 → 비용 → 영업손익 → 누적) → 비중·흑자 전환 연도 → 1가구 5년 계단
 - 1~3년 차 출발점은 상세판 v5(`산출물/ROOMOVE 3개년 BM 2026-12-03 v5.xlsx`, 빌더 build_bm_3y_v4.py) 계산값. 상세판은 그대로 둠
 - 매물 제휴 대가는 중개사 월 정액 광고·제휴료만(리서치/매물 제휴 대가 범위 2026-12-03.md), 두 시나리오 모두 4년 차부터. 건당 소개료·성사 연동·중개사에게 주는 소개 대가는 넣지 않음
 
@@ -75,9 +75,13 @@ INPUTS = [
     ('hc', '고정 인력(개발·기획·영업)', '명', F_CNT,
      [4, 5, 6, 6, 6], [4, 4, 4, 4, 4],
      '1~3년 차 v5. 4~5년 차는 이사 건수가 SOM에서 멈춰 늘리지 않음. 흑자 조건은 일정 조율·업체 배정 자동화로 4명 유지(v5 흑자 조건 4). 0명은 쓰지 않음. 등급: 팀 추정'),
-    ('cap', '매니저 1명 월 처리 이사 건수', '건/월', F_CNT,
-     [20, 25, 33.3, 33.3, 33.3], [20, 37.5, 80, 80, 80],
-     '자동화 반영 실효값(v5: 기본 20건 × 자동화 0·20·40%, 흑자 조건 3년 차 80건). 근거는 웨딩플래너 월 8~10건 인터뷰 1건뿐. 등급: 팀 추정. 측정: MVP 건당 시간(측정 1순위)'),
+    ('man', '매니저 1명 월 처리 이사 건수: 사람만 할 때(AI 없이)', '건/월', F_CNT, 20, 20,
+     'v5 기본값 20건(웨딩플래너 월 8~10건 인터뷰 1건에서 일정 조율만 맡는 경우로 늘림). 등급: 팀 추정. 측정: MVP 건당 시간(측정 1순위)'),
+    ('ai', 'AI 자동 처리 비율(이사 1건 일 중 사람 손이 안 가는 몫)', '%', F_PCT,
+     [1/3, 2/3, 5/6, 13/15, 8/9], [1/3, 2/3, 5/6, 13/15, 8/9],
+     'AI가 일정 초안·변경 재조율·업체 요청 발송·알림·문의 1차 응대를 맡고, 사람은 예외 처리·업체 확정 전화·당일 문제만 맡음. '
+     '33% → 67% → 83% → 87% → 89%로 두면 아래 실효 처리 건수가 30 → 60 → 120 → 150 → 180건(사용자 지시 2026-12-03 "AI로 인건비 줄이는 가정을 강하게"). '
+     '수식에서 90%를 넘지 못하게 막음(자동화 100%·매니저 0명 금지). 등급: 팀 추정(근거 없음). 측정 필요: MVP에서 사람이 손댄 단계 비율·건당 시간'),
     ('pay', '1명 연 비용(부담 포함): 고정 인력 | 매니저', '원/년', F_CNT, (66000000, 27600000), (66000000, 27600000),
      'C칸 고정 인력 월 550만 원 × 12, D칸 매니저 월 230만 원 × 12(사용자 수정 2026-11-29). 등급: 팀 추정'),
     ('etc', '기타 고정비(서버·법무·사무·AI + 개발비 + 운송플랫폼 등록)', '원/년', F_CNT,
@@ -128,9 +132,24 @@ def build_sheet(wb, name, sc, note):
         r += 1
 
     def inp(key, col):
-        """가정 칸 참조: 연도별이면 그 열, 공통이면 $C"""
+        """가정 칸 참조: 연도별이면 그 열, 공통이면 $C. cap(계산 줄)은 연도별"""
+        if key == 'cap':
+            return f'{col}{R[key]}'
         v = INPUTS[[i[0] for i in INPUTS].index(key)][4]
         return f'{col}{R[key]}' if isinstance(v, list) else f'$C${R[key]}'
+
+    # 계산 줄: 매니저 1명 실효 월 처리 건수 = 사람만 ÷ (1 − AI 비율, 90% 상한)
+    ws.cell(row=r, column=1, value='→ 매니저 1명 실효 월 처리 이사 건수(계산, 노란 칸 아님)').alignment = WRAP
+    ws.cell(row=r, column=2, value='건/월').font = G
+    for i, col in enumerate(YC):
+        c = ws.cell(row=r, column=3 + i, value=f'={inp("man", col)}/(1-MIN({inp("ai", col)},0.9))')
+        c.number_format = F_CNT; c.border = BOX; c.font = B
+    ws.cell(row=r, column=8, value='사람만 할 때 건수 ÷ (1 − AI 자동 처리 비율). AI 비율은 90%에서 막음. '
+            '매니저 수 = 이사 건수 ÷ (이 값 × 12), 최소 1명. 고정 인력(개발·기획·영업)은 이 값과 무관').font = Font(size=9)
+    ws.cell(row=r, column=8).alignment = WRAP
+    ws.row_dimensions[r].height = 36
+    R['cap'] = r
+    r += 1
 
     r += 1
     head(r, '2. 5년 손익(억 원)'); r += 1
@@ -140,7 +159,7 @@ def build_sheet(wb, name, sc, note):
         nonlocal r
         P[key] = r  # 자기 행 참조(지난해 열)를 위해 먼저 등록
         ws.cell(row=r, column=1, value=lab)
-        ws.cell(row=r, column=2, value='억원' if fmt == F_EOK else ('%' if fmt == F_PCT else ('건' if fmt == F_CNT else '원'))).font = G
+        ws.cell(row=r, column=2, value='억원' if fmt == F_EOK else ('%' if fmt == F_PCT else ('건' if fmt == F_CNT else ('명' if fmt.startswith('0.0') else '원')))).font = G
         for y in range(1, 6):
             col = YC[y - 1]
             f = fn(y, col)
@@ -171,6 +190,8 @@ def build_sheet(wb, name, sc, note):
     row('cum', '지난해까지 신규 이사 고객(누적)', lambda y, c: '=0' if y == 1 else f'={prev(c)}{P["cum"]}+{prev(c)}{P["new"]}', F_CNT, 'i', '커머스 재구매의 바탕')
     row('mg', '관리 고객(연말)', lambda y, c: (f'={c}{P["new"]}*{inp("conv", c)}' if y == 1 else f'={prev(c)}{P["mg"]}*{inp("ret", c)}+{c}{P["new"]}*{inp("conv", c)}'), F_CNT, 'i',
         '지난해 관리 고객 × 유지율 + 올해 신규 이사 × 연결률(코호트 누적)')
+    row('mgr', '매니저 수(환산 인원)', lambda y, c: f'=MAX(1,{c}{P["mv"]}/({inp("cap", c)}*12))', '0.0;[Red]-0.0', 'i',
+        '이사 건수 ÷ (실효 월 처리 건수 × 12), 최소 1명. 예외 처리·업체 확정 전화는 사람이 함')
     sec('매출')
     row('r1', '① 이사 일정 조율(신규 이사)', lambda y, c: f'={c}{P["new"]}*{inp("rpp", c)}/{E}', style='i', note='업체 연결 수수료 + 소비자 이용료 + 인터넷 + 이사 업체 월 구독')
     row('r2', '② 사는 동안 관리(세척·필터·방역·점검)', lambda y, c: (f'={c}{P["mg"]}/2*{inp("mgy", c)}/{E}' if y == 1 else f'=({prev(c)}{P["mg"]}+{c}{P["mg"]})/2*{inp("mgy", c)}/{E}'), style='i', note='관리 고객 연평균 × 1가구 연 매출')
@@ -181,7 +202,7 @@ def build_sheet(wb, name, sc, note):
     row('rev', '매출 합계', lambda y, c: f'=SUM({c}{P["r1"]}:{c}{P["r5"]})', style='b top key')
     sec('비용')
     row('c_cac', '고객 확보비(광고·제휴, 신규 이사만)', lambda y, c: f'={c}{P["new"]}*{inp("cac", c)}/{E}', style='i')
-    row('c_mg', '매니저 인건비', lambda y, c: f'=MAX(1,{c}{P["mv"]}/({inp("cap", c)}*12))*$D${R["pay"]}/{E}', style='i', note='이사 건수 ÷ (월 처리 × 12), 최소 1명')
+    row('c_mg', '매니저 인건비', lambda y, c: f'={c}{P["mgr"]}*$D${R["pay"]}/{E}', style='i', note='매니저 수 × 1명 연 비용')
     row('c_hc', '고정 인건비', lambda y, c: f'={inp("hc", c)}*$C${R["pay"]}/{E}', style='i', note='인원 × 1명 연 비용')
     row('c_etc', '기타 고정비', lambda y, c: f'={inp("etc", c)}/{E}', style='i')
     row('c_var', '변동비', lambda y, c: f'={c}{P["rev"]}*{inp("varr", c)}', style='i')
@@ -245,7 +266,7 @@ def build(out):
     wb = Workbook()
     wb.remove(wb.active)
     P, R = build_sheet(wb, '기본안', 'A', '1~3년 차 매출은 상세판 v5 기본안과 같은 출발점(±0.06억). 확보비에서 중개사 건당 소개 대가를 빼서 3년 차 손익은 v5보다 약 0.2억 좋음.')
-    build_sheet(wb, '흑자 조건', 'B', '기본안과 다른 칸: 이사 1건 매출(청소 수수료 20%·부분 시공 5%), 확보비(제휴 80%·광고 25%), 고정 인력 4명, 매니저 월 80건.')
+    build_sheet(wb, '흑자 조건', 'B', '기본안과 다른 칸: 이사 1건 매출(청소 수수료 20%·부분 시공 5%), 확보비(제휴 80%·광고 25%), 고정 인력 4명. 매니저 AI 자동 처리 가정은 기본안과 같음.')
     wb.save(out)
     print('saved', out)
     return P, R
