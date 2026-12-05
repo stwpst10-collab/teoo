@@ -203,6 +203,130 @@ ITAL = Font(italic=True, color='595959')
 SC_B = '흑자 조건'
 
 
+# ---------------- 간단 점검 시트(2026-12-05): 노란 칸 8개만 바꾸면 1~3년 차 손익이 바뀜. 다른 시트와 연결 없음
+# 구조(사용자 확정 2026-12-05): 1년 차 이사만, 2·3년 차 이사 + 커머스 + 구독. 인건비 0 금지(12-03)
+SIMPLE_IN = [  # (키, 항목, 단위, 형식, 값, 근거)
+    ('mv1', '① 1년 차 이사 건수', '건', '#,##0', 154,
+     '상세판 v5 기본안 1년 차 값(방문 × 가입 6% × 일정표 30% × 예약 30%). 팀 추정 · 측정 필요(MVP 퍼널 전환율)'),
+    ('g', '② 연 성장률(2·3년 차 이사 건수 = 앞 해 × (1 + 성장률))', '%', '0.0%', 3.774,
+     'v5 1년 차 154건 → 3년 차 3,510건(덱 SOM: 타깃 35.1만 가구의 1%)을 잇는 연평균. v5 실제 경로는 2년 차 1,106건이라 이 값이면 2년 차가 더 작음. 팀 추정'),
+    ('rpm', '③ 이사 1건당 매출(업체에게 받는 연결 수수료)', '원/건', '#,##0', 87950,
+     'v5 1년 차 계산값: 입주청소 35만 × 이용 70% × 10% + 부분 시공 400만 × 30% × 3% + 에어컨 30만 × 50% × 10%, 직거래 이탈 10% 뺌 = 6.8만 + 인터넷 연결 5만 × 40% = 2만. '
+     '고객 이용료(0.4만)·이사 업체 월 구독은 뺌(1년 차 과금 주체 미정). 업체 자료 + 팀 추정 · 측정 필요(업체 5곳 인터뷰)'),
+    ('take', '④ 커머스 수수료율(2년 차부터)', '%', '0.0%', 0.03,
+     '제휴 3%(2026-12-03 확정, 아마존 제휴 가구·주거 3% 공식 수수료표). 업체 자료(해외) · 국내 제휴 요율 측정 필요. 입점 판매로 바꾸면 10% 등'),
+    ('sub', '⑤ 구독 전환율(그해 이사 고객 중, 2년 차부터)', '%', '0.0%', 0.08,
+     '고객 홈매니저 구독. HomeServe(설비 정보를 가진 제휴처 고객의 유료 가입) 영국 7.7%·북미 6.7%, 2019 연차보고서로 계산(v5 관리 연결률과 같은 근거). 공시(해외) · 국내 근거 없음, 측정 필요'),
+    ('fee', '⑥ 구독 월 요금', '원/월', '#,##0', 3500,
+     'Angi Key 연 29.99달러(회사 발표·공식 FAQ, 소비자 과금 동향 2026-12-03) ÷ 12 × 1,400원(환율 가정). 업체 자료(해외) · 국내 근거 없음, 팀 추정·측정 필요'),
+    ('dc', '⑦ 이사 1건당 직접비(고객 확보비 + 매니저 + 정산·결제)', '원/건', '#,##0', 198000,
+     'v5 기본안 3년 합계(광고비·제휴처 확보비·소개 대가 5.42억 + 매니저 3.76억 + 변동비·PG 0.28억 = 9.45억) ÷ 이사 4,770건 = 19.8만 원. 1년 차만 보면 약 36.9만, 3년 차 약 17.7만. 팀 추정 · 측정 필요(채널별 확보비, MVP 건당 시간)'),
+    ('fix', '⑧ 연 고정비(고정 인력 인건비 포함)', '원/년', '#,##0', 362000000,
+     'v5 기본안 고정비 2.92억·3.64억·4.30억의 평균. 고정 인력 4·5·6명 × 월 550만 원 + 서버·법무·사무 월 200만 원 + 개발비·운송플랫폼 등록 대응. 인력 0명 쓰지 않음(12-03). 팀 추정'),
+]
+SIMPLE_FIXED = [
+    ('buy', '커머스 구매 비율(그해 이사 고객 중 우리 링크로 주문)', '%', '0.0%', 0.40,
+     '미국 이사 가구 12개월 안 가구 구매 47%·가전 40%(Porch Group Media 2021 설문). 어디서 샀든 포함한 상한. 설문(업체, 해외) · 측정 필요'),
+    ('basket', '커머스 1인 구매액', '원', '#,##0', 740000,
+     '덱 19장 공간별 구매 목록 예시(책상·수납장·조명). 가정'),
+]
+
+
+def simple_check_sheet(wb):
+    ws = wb.create_sheet('간단 점검')
+    ws.sheet_view.showGridLines = False
+    YEL = PatternFill('solid', fgColor='FFF2CC')
+    GRY = PatternFill('solid', fgColor='EDEDED')
+    for col, w in zip('ABCDEF', (52, 8, 15, 15, 15, 96)):
+        ws.column_dimensions[col].width = w
+    ws['A1'] = 'ROOMOVE 수익모델 간단 점검: 노란 칸 8개만 바꾸면 1~3년 차 손익이 바로 바뀝니다'; ws['A1'].font = TITLE
+    ws['A2'] = ('구조(사용자 확정 2026-12-05): 1년 차는 이사만, 2·3년 차는 이사 + 커머스 + 구독. 판매량은 모두 "이사 건수 × 전환율". '
+                '이 시트는 다른 시트와 연결되지 않은 단순판(상세 계산은 "계산" 시트). 모든 값은 당사 추정이며 MVP 결과로 다시 산정.')
+    ws['A2'].font = GREY; ws['A2'].alignment = WRAP; ws.merge_cells('A2:F2'); ws.row_dimensions[2].height = 30
+
+    def head(r, vals):
+        for i, v in enumerate(vals):
+            c = ws.cell(row=r, column=1 + i, value=v); c.fill = HDR_FILL; c.font = HDR_FONT; c.border = BOX
+            c.alignment = Alignment(horizontal='center', vertical='center')
+
+    A = {}
+    head(4, ['1. 입력(노란 칸만 바꿈)', '단위', '값', '', '', '근거(성격) · 측정'])
+    r = 5
+    for rows, fill, font in ((SIMPLE_IN, YEL, BLUE_B), (SIMPLE_FIXED, GRY, Font(color='404040'))):
+        if rows is SIMPLE_FIXED:
+            ws.cell(row=r, column=1, value='참고 고정값(회색: 보통 바꾸지 않음, 바꾸면 그대로 반영)').font = ITAL
+            r += 1
+        for key, lab, unit, fmt, v, src in rows:
+            ws.cell(row=r, column=1, value=lab).alignment = WRAP
+            ws.cell(row=r, column=2, value=unit).font = GREY
+            c = ws.cell(row=r, column=3, value=v); c.fill = fill; c.font = font; c.number_format = fmt; c.border = BOX
+            s = ws.cell(row=r, column=4, value=src); s.font = Font(size=9); s.alignment = WRAP
+            ws.merge_cells(start_row=r, start_column=4, end_row=r, end_column=6)
+            ws.row_dimensions[r].height = 40
+            A[key] = f'$C${r}'
+            r += 1
+
+    r += 1
+    head(r, ['2. 1~3년 차 손익', '단위', '1년 차', '2년 차', '3년 차', '읽는 법']); r += 1
+    P = {}
+    Y = 'CDE'
+    EOK = '#,##0.00;[Red]-#,##0.00;"-"'
+    CNT = '#,##0;[Red]-#,##0;"-"'
+    PCT = '0.0%;[Red]-0.0%;"-"'
+
+    def row(key, lab, unit, fn, fmt, note='', style=''):
+        nonlocal r
+        P[key] = r
+        ws.cell(row=r, column=1, value=lab)
+        ws.cell(row=r, column=2, value=unit).font = GREY
+        for i, col in enumerate(Y):
+            c = ws.cell(row=r, column=3 + i, value=fn(i + 1, col)); c.number_format = fmt
+        n = ws.cell(row=r, column=6, value=note); n.font = Font(size=9, color='595959'); n.alignment = WRAP
+        for cc in range(1, 6):
+            cell = ws.cell(row=r, column=cc)
+            if 'b' in style: cell.font = BOLD
+            if 'k' in style: cell.fill = KEY_FILL
+            if 't' in style: cell.border = Border(top=Side(style='thin', color='000000'))
+        if 'i' in style:
+            ws.cell(row=r, column=1).alignment = Alignment(indent=1)
+        r += 1
+
+    def sec(lab):
+        nonlocal r
+        ws.cell(row=r, column=1, value=lab).font = BOLD
+        for cc in range(1, 7): ws.cell(row=r, column=cc).fill = SEC_FILL
+        r += 1
+
+    on = lambda y: '0' if y == 1 else '1'  # 커머스·구독 운영: 1년 차 0
+    E = '100000000'
+    sec('판매량(건수 × 전환율)')
+    row('mv', '이사 건수', '건', lambda y, c: f'={A["mv1"]}' if y == 1 else f'={"CDE"[y - 2]}{P["mv"]}*(1+{A["g"]})', CNT, '1년 차 = ①, 이후 앞 해 × (1 + ②)', 'i')
+    row('buy', '커머스 구매 비율', '%', lambda y, c: f'={on(y)}*{A["buy"]}', PCT, '1년 차 0(이사만)', 'i')
+    row('ord', '커머스 주문 건수', '건', lambda y, c: f'={c}{P["mv"]}*{c}{P["buy"]}', CNT, '이사 건수 × 구매 비율', 'i')
+    row('subr', '구독 전환율', '%', lambda y, c: f'={on(y)}*{A["sub"]}', PCT, '1년 차 0(이사만)', 'i')
+    row('subn', '구독 가구', '가구', lambda y, c: f'={c}{P["mv"]}*{c}{P["subr"]}', CNT, '그해 이사 건수 × 구독 전환율. 앞 해 구독자 유지분은 넣지 않음(보수), 대신 그해 가입자를 12개월 다 셈(과대)', 'i')
+    sec('매출(억 원)')
+    row('r_mv', '이사(업체 연결 수수료)', '억원', lambda y, c: f'={c}{P["mv"]}*{A["rpm"]}/{E}', EOK, '이사 건수 × ③', 'i')
+    row('r_com', '커머스', '억원', lambda y, c: f'={c}{P["ord"]}*{A["basket"]}*{A["take"]}/{E}', EOK, '주문 건수 × 1인 구매액 × ④', 'i')
+    row('r_sub', '구독', '억원', lambda y, c: f'={c}{P["subn"]}*{A["fee"]}*12/{E}', EOK, '구독 가구 × ⑥ × 12', 'i')
+    row('rev', '매출 합계', '억원', lambda y, c: f'=SUM({c}{P["r_mv"]}:{c}{P["r_sub"]})', EOK, '', 'bt')
+    sec('비용(억 원)')
+    row('c_dc', '이사 직접비(확보비·매니저·정산)', '억원', lambda y, c: f'={c}{P["mv"]}*{A["dc"]}/{E}', EOK, '이사 건수 × ⑦', 'i')
+    row('c_fix', '고정비(인건비 포함)', '억원', lambda y, c: f'={A["fix"]}/{E}', EOK, '⑧, 해마다 같게', 'i')
+    row('cost', '비용 합계', '억원', lambda y, c: f'={c}{P["c_dc"]}+{c}{P["c_fix"]}', EOK, '', 'bt')
+    sec('손익')
+    row('op', '영업이익', '억원', lambda y, c: f'={c}{P["rev"]}-{c}{P["cost"]}', EOK, '', 'bk')
+    row('opm', '영업이익률', '%', lambda y, c: f'=IF({c}{P["rev"]}=0,0,{c}{P["op"]}/{c}{P["rev"]})', PCT, '', 'i')
+    row('cum', '누적 영업이익', '억원', lambda y, c: f'={c}{P["op"]}' if y == 1 else f'={"CDE"[y - 2]}{P["cum"]}+{c}{P["op"]}', EOK, '', 'i')
+    sec('흑자 점검')
+    row('unit', '이사 1건이 남기는 돈(1건 매출 − ⑦)', '원/건',
+        lambda y, c: f'=IF({c}{P["mv"]}=0,0,{c}{P["rev"]}*{E}/{c}{P["mv"]})-{A["dc"]}', '#,##0;[Red]-#,##0', '음수면 건수를 늘릴수록 적자가 커짐(고정비를 메울 수 없음)', 'b')
+    row('be', '그해 손익분기 이사 건수', '건',
+        lambda y, c: f'=IF({c}{P["unit"]}<=0,"1건이 손해",{A["fix"]}/{c}{P["unit"]})', CNT, '⑧ ÷ (이사 1건이 남기는 돈). 1년 차 칸이 1년 차 손익분기', 'b')
+    ws.freeze_panes = 'A5'
+    return ws
+
+
 def report_sheets(wb, R, N, SENS):
     """계산 엔진에서 선택 시나리오만 뽑아 주식 리포트식 추정 표로 보여 줌"""
     from openpyxl.chart.series import SeriesLabel
@@ -635,10 +759,11 @@ def report_sheets(wb, R, N, SENS):
     ch.height, ch.width = 7.5, 16
     ws.add_chart(ch, f'A{r + 2}')
 
-    order = ['요약', '손익계산서', '지표값', '단위당 공헌이익', '코호트·LTV', '민감도', '가정', '계산', '월별방문', '확장 범위', '청사진', '측정할 숫자', '변경 이력']
+    simple_check_sheet(wb)
+    order = ['간단 점검', '요약', '손익계산서', '지표값', '단위당 공헌이익', '코호트·LTV', '민감도', '가정', '계산', '월별방문', '확장 범위', '청사진', '측정할 숫자', '변경 이력']
     wb._sheets = [wb[n] for n in order]
     for n in order:
-        wb[n].sheet_properties.tabColor = {'요약': '1F3864', '손익계산서': '1F3864', '지표값': '1F3864', '단위당 공헌이익': '1F3864', '코호트·LTV': '1F3864', '청사진': '7030A0',
+        wb[n].sheet_properties.tabColor = {'간단 점검': 'FFC000', '요약': '1F3864', '손익계산서': '1F3864', '지표값': '1F3864', '단위당 공헌이익': '1F3864', '코호트·LTV': '1F3864', '청사진': '7030A0',
                                            '민감도': '1F3864', '가정': 'FFC000', '계산': '808080'}.get(n, 'BFBFBF')
     from openpyxl.styles import Protection
     wb['계산']['K4'].protection = Protection(locked=False)
@@ -1132,6 +1257,7 @@ def build(out, sens_path=None, names_out=None):
     ch_ = wb.create_sheet('변경 이력')
     ch_['A1'] = 'v5 변경 이력'; ch_['A1'].font = TITLE
     changes = [
+        ('간단 점검 시트 추가(2026-12-05)', '맨 앞에 "간단 점검" 시트를 더함: 노란 입력 8칸(1년 차 이사 건수·성장률·이사 1건 매출·커머스 수수료율·구독 전환율·구독 월 요금·이사 1건 직접비·연 고정비)과 회색 고정값 2칸(커머스 구매 비율 40%·1인 구매액 74만 원)으로 1~3년 차 매출(이사·커머스·구독)·비용·영업이익·손익분기 이사 건수를 계산. 1년 차는 이사만, 2·3년 차에 커머스·구독(사용자 확정 2026-12-05). 다른 시트와 연결 없음, 기본값은 v5 기본안에서 가져옴'),
         ('v5 전체 이야기 반영(2026-12-03)', '수익 구조를 이야기 순서로 재배치: ① 이사 일정 조율(청소·에어컨·부분 시공 연결 수수료, 소비자 이용료, 인터넷 연결, 이사 업체 월 구독) → ② 확장 1 반복매출(관리 연결 수수료, 설비·하자 보수 재연결, 렌탈 연결 새로 추가, 관리 업체 멤버십) → ③ 커머스 맞춤 추천 제휴(2년 차부터) → ④ 청사진 시트(IoT·매물·보험·다음 이사, 숫자 없음). 반복매출을 코호트(입주 연차별 1가구 값 × 그해 이사 고객)로 계산. 옛 CARE(3년 차 이사 건수의 10%)는 지난해까지 이사 고객 × 연 1%로 바꿈. 코호트·LTV 시트 추가'),
         ('v5 점검 반영(2026-12-03)', '전체 이야기 논리 점검 2026-12-03·전체 이야기 근거 점검 2026-12-03 반영: 관리 연결률 10% → 8%(HomeServe 정보 보유 제휴처 실제 가입 약 8%), 설비 보수 재연결 3% → 1%(세입자 큰 수리 안 맡김, 하자는 보증 무상), 렌탈은 설치·이전 날짜 맞추기로 좁힘, 커머스 주문 40%는 상한으로 표시, 청사진 IoT는 연동·매물은 제휴로(공시·법령 값으로 근거 교체)'),
         ('v5 흑자 조건·계산 수정(2026-12-03)', 'SOM 안(3년 차 3,510건)에서 흑자가 되는 조건을 다시 찾음: ① 확보비(제휴 80%·제휴처 36곳 + 유료 광고 25%) ② 매니저 월 80건 ③ 업체 수수료율(입주청소 20%·부분 시공 5%, 2년 차부터) ④ 고정 인력 4명 유지. 입주청소·부분 시공 수수료율을 연도별 가정으로 옮김. 제휴처 확보비는 새로 늘어난 제휴처에만(v4는 해마다 전체에 다시 매김)'),
