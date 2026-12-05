@@ -203,100 +203,162 @@ ITAL = Font(italic=True, color='595959')
 SC_B = '흑자 조건'
 
 
-# ---------------- 간단 점검 시트(2026-12-05 2차): 노란 칸 6개만. 숨은 가정·회색 고정값 없음, 다른 시트와 연결 없음
-SIMPLE_IN = [  # (키, 항목, 단위, 형식, 값, 근거 한 줄)
-    ('mv1', '① 1년 차 이사 건수', '건', '#,##0', 154,
-     'v5 기본안 1년 차 값(방문 × 가입 6% × 일정표 30% × 예약 30%). 팀 추정, MVP로 측정'),
-    ('x', '② 해마다 몇 배로 늘어나는지(2·3년 차 건수 = 앞 해 × ②)', '배', '0.00"배"', 4.774,
-     '154건 → 3년 차 3,510건(덱 SOM: 타깃 35.1만 가구의 1%)을 잇는 배수 √(3,510 ÷ 154). 팀 추정'),
-    ('rpm', '③ 이사 1건당 매출(업체 연결 수수료)', '원/건', '#,##0', 87950,
-     'v5 1년 차: 입주청소·부분 시공·에어컨 연결 6.8만 + 인터넷 연결 2만(직거래 이탈 10% 뺌). 업체 자료 + 팀 추정'),
-    ('add', '④ 2·3년 차 이사 고객 1명당 추가 매출(커머스 + 구독)', '원/명', '#,##0', 12240,
-     '커머스 0.89만 = 구매 40% × 74만 × 수수료 3% + 구독 0.34만 = 전환 8% × 월 3,500 × 12(v5·직전 시트). 1년 차는 0'),
-    ('dc', '⑤ 이사 1건당 비용(고객 확보비 + 매니저 + 정산·결제)', '원/건', '#,##0', 198000,
-     'v5 3년 합계 9.45억 ÷ 4,770건. 건수에 비례하는 비용이라 연 비용과 따로 둠(1건마다 손해인지 보이게). 팀 추정'),
-    ('fix', '⑥ 연 고정비(고정 인력 인건비 포함)', '원/년', '#,##0', 362000000,
-     'v5 고정비 2.92·3.64·4.30억 평균(고정 인력 4~6명 × 월 550만 + 서버·법무·사무). 인건비 0명 가정 안 함. 팀 추정'),
+# ---------------- 간단 점검 시트(2026-12-05 3차): 입력 6개 × 두 안(현재안·규모화안). 숨은 가정·회색 고정값 없음, 다른 시트와 연결 없음
+# 3차(2026-12-05): 사용자 "규모화한 버전으로 하는 게 맞는 것 같아" → 규모화안 열 추가. 현재안은 비교용으로 그대로 둠.
+# ④는 1년 차 0, 2·3년 차만. 케어 구독 = 에어컨 청소·정기 청소·하자 보수 정기 구독(매니저 이용료와 별개, 사용자 확정 2026-12-05)
+TARGET_HH = 351000  # 덱 첫 시장 타깃 가구(약 35.1만, 당사 추정). 점유율 참고 표시에만 씀(입력 아님)
+SIMPLE_IN = [  # (키, 항목, 단위, 형식, 현재안, 규모화안, 현재안 근거, 규모화안 근거)
+    ('mv1', '① 1년 차 이사 건수', '건', '#,##0', 154, 154,
+     'v5 기본안 1년 차 값(방문 × 가입 6% × 일정표 30% × 예약 30%). 팀 추정, MVP로 측정',
+     '현재안과 같음. 1년 차는 MVP 6개월 + 출시 6개월이라 늘릴 근거 없음(늘리면 지어낸 값). 팀 추정'),
+    ('x', '② 해마다 몇 배로 늘어나는지(2·3년 차 건수 = 앞 해 × ②)', '배', '0.00"배"', 4.774, 7.9,
+     '154건 → 3년 차 3,510건(덱 SOM: 타깃 35.1만 가구의 1%)을 잇는 배수 √(3,510 ÷ 154). 팀 추정',
+     '154건 → 3년 차 약 9,600건(타깃의 약 2.7%). 9,600건은 v4 흑자 조건 퍼널(제휴 80%)이 SOM 상한 전에 낸 값(9,601건). '
+     '연 7.9배는 청소연구소 초기 월 20%(연 약 8.9배, 언론 2019)보다 느리고 집닥 거래액 1년 5~6배(회사 발표)·숨고 매칭 4배(2019, 회사 발표)·'
+     '오늘의집 매출 3.4배·3.1배(2018→2020, 공시)보다 빠름. 공격적인 값. 팀 추정'),
+    ('rpm', '③ 이사 1건당 매출(업체 연결 수수료 + 이용료 + 인터넷)', '원/건', '#,##0', 87950, 135600,
+     'v5 1년 차: 입주청소·부분 시공·에어컨 연결 6.8만 + 인터넷 연결 2만(직거래 이탈 10% 뺌). 업체 자료 + 팀 추정',
+     'v5 흑자 조건 3년 차: 입주청소 수수료 20%·부분 시공 5% 연결 수수료 + 일정 관리 이용료 + 인터넷 연결 = 4.76억 ÷ 3,510건. '
+     '청소 몫 20%는 미소 10~35%(언론 2018·2019) 안. 이사 업체 월 구독은 뺌(건수 비례 아님). 업체 자료 + 팀 추정'),
+    ('add', '④ 2·3년 차 이사 고객 1명당 추가 매출(커머스 + 케어 구독)', '원/명', '#,##0', 12240, 12720,
+     '커머스 0.89만 = 구매 40% × 74만 × 수수료 3% + 구독 0.34만 = 전환 8% × 월 3,500 × 12(v5, Angi 멤버십 기준 — 케어 구독과 개념이 달라 규모화안에서 다시 잡음). 1년 차는 0',
+     '커머스 8,880원(현재안과 같음) + 케어 구독 3,840원 = 가입 8% × 월 2만 원 × 12 × 우리 몫 20%. 월 2만 원 = 삼성케어플러스 에어컨 벽걸이 7,370 + 스탠드 9,790(공식) '
+     '+ 하이마트 가전수리올케어 2년 5만 원(월 약 2,080, 언론 2026-10). 가입 8%는 국내 이사 고객 근거가 없어 HomeServe 제휴 가구 가입률(공시) 유지. '
+     '몫 20%는 매출을 순액으로 잡는 v5 원칙(총액이면 1명당 1.9만 원, 이익은 같음). 정기 가사 청소는 회차 수수료라 넣지 않음. 1년 차는 0'),
+    ('dc', '⑤ 이사 1건당 비용(고객 확보비 + 매니저 + 정산·결제)', '원/건', '#,##0', 198000, 70000,
+     'v5 3년 합계 9.45억 ÷ 4,770건. 건수에 비례하는 비용이라 연 비용과 따로 둠(1건마다 손해인지 보이게). 팀 추정',
+     'v5 흑자 조건 3년 차: 확보비 3.5만(제휴 유입 80%, 광고 유입 25%만 유료) + 매니저 2.9만(1명 월 80건) + 정산·결제 0.6만 = 약 7.0만. '
+     '이 값이 규모화안 흑자의 전제. 제휴처 약 100곳(1곳 연 약 78건) 필요. 팀 추정, MVP 측정 1순위'),
+    ('fix', '⑥ 연 고정비(고정 인력 인건비 포함)', '원/년', '#,##0', 362000000, 362000000,
+     'v5 고정비 2.92·3.64·4.30억 평균(고정 인력 4~6명 × 월 550만 + 서버·법무·사무). 인건비 0명 가정 안 함. 팀 추정',
+     '현재안과 같음. 흑자 조건의 4명 유지(연 2.98억)보다 보수적으로 둠(제휴처 영업 인력 몫). 팀 추정'),
 ]
+SIMPLE_SC = [('now', '현재안', 'C'), ('scale', '규모화안', 'D')]
 
 
 def simple_check_sheet(wb):
     ws = wb.create_sheet('간단 점검')
     ws.sheet_view.showGridLines = False
     YEL = PatternFill('solid', fgColor='FFF2CC')
-    for col, w in zip('ABCDEF', (50, 8, 14, 14, 14, 80)):
+    for col, w in zip('ABCDEF', (50, 8, 14, 14, 14, 90)):
         ws.column_dimensions[col].width = w
-    ws['A1'] = 'ROOMOVE 수익모델 간단 점검: 노란 칸만 바꾸면 1~3년 차 손익이 바뀝니다'; ws['A1'].font = TITLE
-    ws['A2'] = ('1년 차는 이사만, 2·3년 차는 이사 + 커머스·구독(사용자 확정 2026-12-05). 표의 숫자는 모두 노란 칸의 곱·합이며 숨은 가정은 없음. '
-                '다른 시트와 연결되지 않은 단순판(상세 계산은 "계산" 시트). 모든 값은 당사 추정, MVP 결과로 다시 산정.')
-    ws['A2'].font = GREY; ws['A2'].alignment = WRAP; ws.merge_cells('A2:F2'); ws.row_dimensions[2].height = 30
+    ws['A1'] = 'ROOMOVE 수익모델 간단 점검: 노란 칸만 바꾸면 1~3년 차 손익이 바뀝니다(현재안·규모화안)'; ws['A1'].font = TITLE
+    ws['A2'] = ('1년 차는 이사만, 2·3년 차는 이사 + 커머스·케어 구독(사용자 확정 2026-12-05). 표의 숫자는 모두 노란 칸의 곱·합이며 숨은 가정은 없음. '
+                '규모화안(2026-12-05)은 현재안 옆 열에 따로 두고 현재안은 비교용으로 남김. 다른 시트와 연결되지 않은 단순판(상세 계산은 "계산" 시트). '
+                '모든 값은 당사 추정, MVP 결과로 다시 산정.')
+    ws['A2'].font = GREY; ws['A2'].alignment = WRAP; ws.merge_cells('A2:F2'); ws.row_dimensions[2].height = 42
 
     def head(r, vals):
         for i, v in enumerate(vals):
             c = ws.cell(row=r, column=1 + i, value=v); c.fill = HDR_FILL; c.font = HDR_FONT; c.border = BOX
-            c.alignment = Alignment(horizontal='center', vertical='center')
+            c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
 
-    A = {}
-    head(4, ['1. 입력(노란 칸만 바꿈)', '단위', '값', '기본값 근거', '', ''])
-    ws.merge_cells('D4:F4')
+    A = {'now': {}, 'scale': {}}
+    head(4, ['1. 입력(노란 칸만 바꿈)', '단위', '현재안', '규모화안', '', '기본값 근거(위: 현재안 / 아래: 규모화안)'])
     r = 5
-    for key, lab, unit, fmt, v, src in SIMPLE_IN:
+    for key, lab, unit, fmt, v0, v1, s0, s1 in SIMPLE_IN:
         ws.cell(row=r, column=1, value=lab).alignment = WRAP
         ws.cell(row=r, column=2, value=unit).font = GREY
-        c = ws.cell(row=r, column=3, value=v); c.fill = YEL; c.font = BLUE_B; c.number_format = fmt; c.border = BOX
-        s = ws.cell(row=r, column=4, value=src); s.font = Font(size=9); s.alignment = WRAP
-        ws.merge_cells(start_row=r, start_column=4, end_row=r, end_column=6)
-        ws.row_dimensions[r].height = 30
-        A[key] = f'$C${r}'
+        for sc, v in (('now', v0), ('scale', v1)):
+            col = 3 if sc == 'now' else 4
+            c = ws.cell(row=r, column=col, value=v); c.fill = YEL; c.font = BLUE_B; c.number_format = fmt; c.border = BOX
+            A[sc][key] = f'${"CD"[col - 3]}${r}'
+        s = ws.cell(row=r, column=6, value=f'[현재안] {s0}\n[규모화안] {s1}'); s.font = Font(size=9); s.alignment = WRAP
+        ws.row_dimensions[r].height = 75 if len(s1) > 150 else 52
         r += 1
+    ws.cell(row=r, column=1, value='(참고, 입력 아님) 첫 시장 타깃 가구 수').font = GREY
+    c = ws.cell(row=r, column=3, value=TARGET_HH); c.number_format = '#,##0"가구"'; c.font = GREY
+    ws.cell(row=r, column=6, value='덱 9장 약 35.1만 가구(당사 추정). 점유율 = 그해 이사 건수 ÷ 이 값').font = Font(size=9, color='595959')
+    A['tgt'] = f'$C${r}'
+    r += 2
 
-    r += 1
-    head(r, ['2. 1~3년 차 손익', '단위', '1년 차', '2년 차', '3년 차', '계산']); r += 1
-    P = {}
     EOK = '#,##0.00;[Red]-#,##0.00;"-"'
     CNT = '#,##0;[Red]-#,##0;"-"'
     WON = '#,##0;[Red]-#,##0;"-"'
+    PCT = '0.0%;[Red]-0.0%;"-"'
     E = '100000000'
+    P = {'now': {}, 'scale': {}}
+    on = lambda y: '0' if y == 1 else '1'  # 커머스·케어 구독: 1년 차 0
 
-    def row(key, lab, unit, fn, fmt, note='', style=''):
+    def block(sc, name, num):
         nonlocal r
-        P[key] = r
+        a, p = A[sc], P[sc]
+        head(r, [f'{num}. {name} 1~3년 차 손익', '단위', '1년 차', '2년 차', '3년 차', '계산']); r += 1
+
+        def row(key, lab, unit, fn, fmt, note='', style=''):
+            nonlocal r
+            p[key] = r
+            ws.cell(row=r, column=1, value=lab)
+            ws.cell(row=r, column=2, value=unit).font = GREY
+            for i, col in enumerate('CDE'):
+                c = ws.cell(row=r, column=3 + i, value=fn(i + 1, col)); c.number_format = fmt
+            n = ws.cell(row=r, column=6, value=note); n.font = Font(size=9, color='595959'); n.alignment = WRAP
+            for cc in range(1, 6):
+                cell = ws.cell(row=r, column=cc)
+                if 'b' in style: cell.font = BOLD
+                if 'k' in style: cell.fill = KEY_FILL
+                if 't' in style: cell.border = Border(top=Side(style='thin', color='000000'))
+            if 'i' in style:
+                ws.cell(row=r, column=1).alignment = Alignment(indent=1)
+            r += 1
+
+        row('mv', '이사 건수', '건', lambda y, c: f'={a["mv1"]}' if y == 1 else f'={"CD"[y - 2]}{p["mv"]}*{a["x"]}', CNT, '1년 차 = ①, 이후 앞 해 × ②', 'b')
+        row('share', '타깃 가구 대비 점유율', '%', lambda y, c: f'={c}{p["mv"]}/{A["tgt"]}', PCT, '이사 건수 ÷ 35.1만 가구', 'i')
+        row('r_mv', '매출: 이사', '억원', lambda y, c: f'={c}{p["mv"]}*{a["rpm"]}/{E}', EOK, '건수 × ③', 'i')
+        row('r_add', '매출: 커머스·케어 구독', '억원', lambda y, c: f'={on(y)}*{c}{p["mv"]}*{a["add"]}/{E}', EOK, '건수 × ④ (1년 차 0)', 'i')
+        row('rev', '매출 합계', '억원', lambda y, c: f'={c}{p["r_mv"]}+{c}{p["r_add"]}', EOK, '', 'bt')
+        row('mix', '커머스·케어 비중', '%', lambda y, c: f'=IFERROR({c}{p["r_add"]}/{c}{p["rev"]},0)', PCT, '커머스·케어 ÷ 매출 합계', 'i')
+        row('c_dc', '비용: 이사 건당 비용', '억원', lambda y, c: f'={c}{p["mv"]}*{a["dc"]}/{E}', EOK, '건수 × ⑤', 'i')
+        row('c_fix', '비용: 고정비(인건비 포함)', '억원', lambda y, c: f'={a["fix"]}/{E}', EOK, '⑥, 해마다 같게', 'i')
+        row('cost', '비용 합계', '억원', lambda y, c: f'={c}{p["c_dc"]}+{c}{p["c_fix"]}', EOK, '', 'bt')
+        row('op', '영업이익', '억원', lambda y, c: f'={c}{p["rev"]}-{c}{p["cost"]}', EOK, '매출 합계 − 비용 합계', 'bk')
+        row('cum', '누적 영업이익', '억원', lambda y, c: f'={c}{p["op"]}' if y == 1 else f'={"CD"[y - 2]}{p["cum"]}+{c}{p["op"]}', EOK, '1년 차부터 더함(필요 자금의 하한)', 'i')
+        row('unit', '이사 1건이 남기는 돈', '원/건', lambda y, c: f'={a["rpm"]}+{on(y)}*{a["add"]}-{a["dc"]}', WON,
+            '③ (+ ④) − ⑤. 음수면 건수를 늘릴수록 적자가 커짐', 'i')
+
+        # 3년 누적 손익분기: ①×[(③−⑤) + (②+②²)(③+④−⑤)] = 3×⑥
+        den = f'(({a["rpm"]}-{a["dc"]})+({a["x"]}+{a["x"]}^2)*({a["rpm"]}+{a["add"]}-{a["dc"]}))'
+        ws.cell(row=r, column=1, value='손익분기에 필요한 1년 차 이사 건수(3년 누적 영업이익 0 기준)').font = BOLD
+        c = ws.cell(row=r, column=3, value=f'=IF({den}<=0,"없음 — 이사 1건마다 손해라 건수를 늘려도 적자가 커짐(③+④가 ⑤보다 커야 함)",ROUNDUP(3*{a["fix"]}/{den},0))')
+        c.font = BOLD; c.number_format = '#,##0"건"'; c.fill = KEY_FILL
+        c.alignment = Alignment(wrap_text=True, vertical='center'); ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=5)
+        ws.cell(row=r, column=6, value='계산: 3 × ⑥ ÷ [(③ − ⑤) + (② + ②²) × (③ + ④ − ⑤)]. 분모가 0 이하면 "없음"').font = Font(size=9, color='595959')
+        ws.row_dimensions[r].height = 30
+        p['be'] = r
+        r += 2
+
+    block('now', '현재안', 2)
+    block('scale', '규모화안', 3)
+
+    # 4. 두 안 나란히
+    head(r, ['4. 현재안 vs 규모화안(3년 차)', '단위', '현재안', '규모화안', '규모화 − 현재', '읽는 법']); r += 1
+    cmp_rows = [
+        ('이사 건수', '건', 'mv', CNT, '규모화안은 배수 ②가 커서 3년 차 건수가 약 2.7배'),
+        ('타깃 가구 대비 점유율', '%', 'share', PCT, '현재안 1%(덱 SOM), 규모화안 약 2.7%'),
+        ('매출: 이사', '억원', 'r_mv', EOK, ''),
+        ('매출: 커머스·케어 구독', '억원', 'r_add', EOK, ''),
+        ('매출 합계', '억원', 'rev', EOK, ''),
+        ('커머스·케어 비중', '%', 'mix', PCT, '④가 ③보다 훨씬 작아 비중은 10% 안팎에 머묾'),
+        ('영업이익', '억원', 'op', EOK, '규모화안 흑자는 ⑤(이사 1건 비용 약 7만 원)가 전제'),
+        ('누적 영업이익(3년)', '억원', 'cum', EOK, ''),
+    ]
+    for lab, unit, key, fmt, note in cmp_rows:
         ws.cell(row=r, column=1, value=lab)
         ws.cell(row=r, column=2, value=unit).font = GREY
-        for i, col in enumerate('CDE'):
-            c = ws.cell(row=r, column=3 + i, value=fn(i + 1, col)); c.number_format = fmt
-        n = ws.cell(row=r, column=6, value=note); n.font = Font(size=9, color='595959'); n.alignment = WRAP
-        for cc in range(1, 6):
-            cell = ws.cell(row=r, column=cc)
-            if 'b' in style: cell.font = BOLD
-            if 'k' in style: cell.fill = KEY_FILL
-            if 't' in style: cell.border = Border(top=Side(style='thin', color='000000'))
-        if 'i' in style:
-            ws.cell(row=r, column=1).alignment = Alignment(indent=1)
+        for col, sc in (('C', 'now'), ('D', 'scale')):
+            c = ws[f'{col}{r}']; c.value = f'=E{P[sc][key]}'; c.number_format = fmt
+        c = ws[f'E{r}']; c.value = f'=D{r}-C{r}'; c.number_format = fmt
+        ws.cell(row=r, column=6, value=note).font = Font(size=9, color='595959')
         r += 1
-
-    on = lambda y: '0' if y == 1 else '1'  # 커머스·구독: 1년 차 0
-    row('mv', '이사 건수', '건', lambda y, c: f'={A["mv1"]}' if y == 1 else f'={"CD"[y - 2]}{P["mv"]}*{A["x"]}', CNT, '1년 차 = ①, 이후 앞 해 × ②', 'b')
-    row('r_mv', '매출: 이사', '억원', lambda y, c: f'={c}{P["mv"]}*{A["rpm"]}/{E}', EOK, '건수 × ③', 'i')
-    row('r_add', '매출: 커머스·구독', '억원', lambda y, c: f'={on(y)}*{c}{P["mv"]}*{A["add"]}/{E}', EOK, '건수 × ④ (1년 차 0)', 'i')
-    row('rev', '매출 합계', '억원', lambda y, c: f'={c}{P["r_mv"]}+{c}{P["r_add"]}', EOK, '', 'bt')
-    row('c_dc', '비용: 이사 건당 비용', '억원', lambda y, c: f'={c}{P["mv"]}*{A["dc"]}/{E}', EOK, '건수 × ⑤', 'i')
-    row('c_fix', '비용: 고정비(인건비 포함)', '억원', lambda y, c: f'={A["fix"]}/{E}', EOK, '⑥, 해마다 같게', 'i')
-    row('cost', '비용 합계', '억원', lambda y, c: f'={c}{P["c_dc"]}+{c}{P["c_fix"]}', EOK, '', 'bt')
-    row('op', '영업이익', '억원', lambda y, c: f'={c}{P["rev"]}-{c}{P["cost"]}', EOK, '매출 합계 − 비용 합계', 'bk')
-    row('unit', '이사 1건이 남기는 돈', '원/건', lambda y, c: f'={A["rpm"]}+{on(y)}*{A["add"]}-{A["dc"]}', WON,
-        '③ (+ ④) − ⑤. 음수면 건수를 늘릴수록 적자가 커짐', 'i')
-
-    r += 1
-    # 3년 누적 손익분기: ①×[(③−⑤) + (②+②²)(③+④−⑤)] = 3×⑥
-    den = f'(({A["rpm"]}-{A["dc"]})+({A["x"]}+{A["x"]}^2)*({A["rpm"]}+{A["add"]}-{A["dc"]}))'
-    ws.cell(row=r, column=1, value='손익분기에 필요한 1년 차 이사 건수(3년 누적 영업이익 0 기준)').font = BOLD
-    c = ws.cell(row=r, column=3, value=f'=IF({den}<=0,"없음 — 이사 1건마다 손해라 건수를 늘려도 적자가 커짐(③+④가 ⑤보다 커야 함)",ROUNDUP(3*{A["fix"]}/{den},0))')
-    c.font = BOLD; c.number_format = '#,##0"건"'; c.fill = KEY_FILL
-    c.alignment = Alignment(wrap_text=True, vertical='center'); ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=6)
-    ws.row_dimensions[r].height = 30
-    P['be'] = r
-    ws.cell(row=r + 1, column=1, value='계산: 3 × ⑥ ÷ [(③ − ⑤) + (② + ②²) × (③ + ④ − ⑤)]. 분모가 0 이하면 "없음"').font = Font(size=9, color='595959')
+    ws.cell(row=r, column=1, value='영업이익이 처음 플러스가 되는 해')
+    for col, sc in (('C', 'now'), ('D', 'scale')):
+        o = P[sc]['op']
+        c = ws[f'{col}{r}']; c.value = f'=IF(C{o}>0,"1년 차",IF(D{o}>0,"2년 차",IF(E{o}>0,"3년 차","3년 안 없음")))'
+    ws.cell(row=r, column=6, value='단순판 기준. 상세판(계산 시트)과 다를 수 있음').font = Font(size=9, color='595959')
+    r += 2
+    ws.cell(row=r, column=1, value='주의: 건수만 키우고 ③·⑤를 현재안으로 두면(이사 1건마다 약 9.8만 원 손해) 3년 차 영업손실이 약 13억 원으로 커짐. '
+                                   '규모화는 이사 1건이 남기는 돈이 플러스가 된 뒤에만 성립.').font = Font(size=9, color='C00000')
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)
     ws.freeze_panes = 'A5'
     return ws
 
@@ -1233,6 +1295,7 @@ def build(out, sens_path=None, names_out=None):
     changes = [
         ('간단 점검 시트 추가(2026-12-05)', '맨 앞에 "간단 점검" 시트를 더함: 노란 입력 8칸(1년 차 이사 건수·성장률·이사 1건 매출·커머스 수수료율·구독 전환율·구독 월 요금·이사 1건 직접비·연 고정비)과 회색 고정값 2칸(커머스 구매 비율 40%·1인 구매액 74만 원)으로 1~3년 차 매출(이사·커머스·구독)·비용·영업이익·손익분기 이사 건수를 계산. 1년 차는 이사만, 2·3년 차에 커머스·구독(사용자 확정 2026-12-05). 다른 시트와 연결 없음, 기본값은 v5 기본안에서 가져옴'),
         ('간단 점검 시트 단순화(2026-12-05 2차)', '"가정이 너무 많다"는 지적에 따라 노란 입력 6칸(1년 차 이사 건수·해마다 배수·이사 1건 매출·2·3년 차 1명당 커머스+구독 매출·이사 1건당 비용·연 고정비)으로 줄임. 커머스 수수료율·구매 비율·1인 구매액·구독 전환율·월 요금은 칸에서 빼고 ④ 기본값 근거 한 줄로만 남김. 회색 고정값 없음. 맨 아래 3년 누적 손익분기에 필요한 1년 차 이사 건수 한 줄'),
+        ('간단 점검 규모화안(2026-12-05 3차)', '사용자 "규모화한 버전으로 하는 게 맞는 것 같아"에 따라 입력 6칸에 규모화안 열을 더함(현재안은 비교용으로 그대로). 규모화안: ② 7.9배(3년 차 약 9,600건, 타깃의 약 2.7%), ③ 13.56만 원(흑자 조건 수수료율), ④ 1.27만 원(④ 구독 근거를 Angi에서 국내 케어 구독(삼성케어플러스·하이마트 가전수리올케어)으로 교체), ⑤ 7만 원(흑자 조건 확보비·매니저), ①·⑥은 현재안과 같음. 두 안 손익 블록과 3년 차 비교 표, 점유율·커머스·케어 비중·누적 영업이익 줄 추가. 근거: 리서치/REVENUE PLAN 규모화 근거 2026-12-05.md'),
         ('v5 전체 이야기 반영(2026-12-03)', '수익 구조를 이야기 순서로 재배치: ① 이사 일정 조율(청소·에어컨·부분 시공 연결 수수료, 소비자 이용료, 인터넷 연결, 이사 업체 월 구독) → ② 확장 1 반복매출(관리 연결 수수료, 설비·하자 보수 재연결, 렌탈 연결 새로 추가, 관리 업체 멤버십) → ③ 커머스 맞춤 추천 제휴(2년 차부터) → ④ 청사진 시트(IoT·매물·보험·다음 이사, 숫자 없음). 반복매출을 코호트(입주 연차별 1가구 값 × 그해 이사 고객)로 계산. 옛 CARE(3년 차 이사 건수의 10%)는 지난해까지 이사 고객 × 연 1%로 바꿈. 코호트·LTV 시트 추가'),
         ('v5 점검 반영(2026-12-03)', '전체 이야기 논리 점검 2026-12-03·전체 이야기 근거 점검 2026-12-03 반영: 관리 연결률 10% → 8%(HomeServe 정보 보유 제휴처 실제 가입 약 8%), 설비 보수 재연결 3% → 1%(세입자 큰 수리 안 맡김, 하자는 보증 무상), 렌탈은 설치·이전 날짜 맞추기로 좁힘, 커머스 주문 40%는 상한으로 표시, 청사진 IoT는 연동·매물은 제휴로(공시·법령 값으로 근거 교체)'),
         ('v5 흑자 조건·계산 수정(2026-12-03)', 'SOM 안(3년 차 3,510건)에서 흑자가 되는 조건을 다시 찾음: ① 확보비(제휴 80%·제휴처 36곳 + 유료 광고 25%) ② 매니저 월 80건 ③ 업체 수수료율(입주청소 20%·부분 시공 5%, 2년 차부터) ④ 고정 인력 4명 유지. 입주청소·부분 시공 수수료율을 연도별 가정으로 옮김. 제휴처 확보비는 새로 늘어난 제휴처에만(v4는 해마다 전체에 다시 매김)'),
