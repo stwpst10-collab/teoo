@@ -343,10 +343,6 @@
    "sheet": "한눈에 보기",
    "cell": "G35"
   },
-  "nonmove_share_y5": {
-   "sheet": "간단 점검",
-   "cell": "G68"
-  },
   "com_rate": {
    "sheet": "한눈에 보기",
    "cell": "D7"
@@ -384,16 +380,6 @@
   "cs_payrate": {
    "sheet": "가정",
    "cell": "C34"
-  },
-  "move_fee_share": {
-   "expr": "move_fee / move_rpm"
-  },
-  "move_cs_share": {
-   "expr": "move_cs / move_rpm"
-  },
-  "move_sum_gap": {
-   "expr": "move_rpm - move_fee - move_cs",
-   "note": "0이어야 함(엑셀 1건 금액 = 업체 연결 + 이용료)"
   },
   "care_price": {
    "sheet": "한눈에 보기",
@@ -469,66 +455,6 @@
    "sheet": "한눈에 보기",
    "cell": "E11"
   },
-  "blk_rev_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G60",
-   "fallback": "move_rpm",
-   "note": "이사 1건 매출"
-  },
-  "blk_mgr_y1": {
-   "sheet": "한눈에 보기",
-   "cell": "C61",
-   "fallback": "mgr_cost_m/(mgr_cap/(1-ai_y1))",
-   "note": "매니저 인건비 1년 차"
-  },
-  "blk_mgr_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G61",
-   "fallback": "mgr_cost_m/(mgr_cap/(1-ai_y5))",
-   "note": "매니저 인건비 5년 차"
-  },
-  "blk_cac_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G62",
-   "fallback": "move_rpm*cac_rate",
-   "note": "고객 확보비"
-  },
-  "blk_pay_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G63",
-   "fallback": "move_rpm*pay_rate_move",
-   "note": "거래 비용"
-  },
-  "blk_srv_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G64",
-   "fallback": "move_rpm*srv_rate",
-   "note": "서버·AI 사용분"
-  },
-  "blk_cm_y1": {
-   "sheet": "한눈에 보기",
-   "cell": "C65",
-   "fallback": "move_rpm*(1-cac_rate-pay_rate_move-srv_rate)-mgr_cost_m/(mgr_cap/(1-ai_y1))",
-   "note": "공헌이익 1년 차"
-  },
-  "blk_cm_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G65",
-   "fallback": "move_rpm*(1-cac_rate-pay_rate_move-srv_rate)-mgr_cost_m/(mgr_cap/(1-ai_y5))",
-   "note": "공헌이익 5년 차"
-  },
-  "blk_cmr_y1": {
-   "sheet": "한눈에 보기",
-   "cell": "C66",
-   "fallback": "1-cac_rate-pay_rate_move-srv_rate-mgr_cost_m/(mgr_cap/(1-ai_y1))/move_rpm",
-   "note": "공헌이익률 1년 차"
-  },
-  "blk_cmr_y5": {
-   "sheet": "한눈에 보기",
-   "cell": "G66",
-   "fallback": "1-cac_rate-pay_rate_move-srv_rate-mgr_cost_m/(mgr_cap/(1-ai_y5))/move_rpm",
-   "note": "공헌이익률 5년 차"
-  },
   "mgr_cost_m": {
    "sheet": "한눈에 보기",
    "cell": "C12"
@@ -536,6 +462,87 @@
   "mgr_cap": {
    "sheet": "한눈에 보기",
    "cell": "D12"
+  },
+  "mkt_moving": {
+   "sheet": "가정",
+   "cell": "C81",
+   "note": "연간 이사 가구(62장 시장 규모)"
+  },
+  "mkt_target": {
+   "sheet": "가정",
+   "cell": "C82",
+   "note": "타깃 가구(연)"
+  },
+  "mkt_som_rate": {
+   "sheet": "가정",
+   "cell": "C83",
+   "note": "타깃 가구 대비 확보 비율"
+  },
+  "blk_rev_y5": {
+   "expr": "move_rpm",
+   "note": "이사 1건 매출 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_mgr_y1": {
+   "expr": "mgr_cost_m/(mgr_cap/(1-ai_y1))",
+   "note": "매니저 인건비 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_mgr_y5": {
+   "expr": "mgr_cost_m/(mgr_cap/(1-ai_y5))",
+   "note": "매니저 인건비 5년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cac_y5": {
+   "expr": "move_rpm*cac_rate",
+   "note": "고객 확보비 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_pay_y5": {
+   "expr": "move_rpm*pay_rate_move",
+   "note": "거래 비용 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_srv_y5": {
+   "expr": "move_rpm*srv_rate",
+   "note": "서버·AI 사용분 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cm_y1": {
+   "expr": "move_rpm*(1-cac_rate-pay_rate_move-srv_rate)-mgr_cost_m/(mgr_cap/(1-ai_y1))",
+   "note": "공헌이익 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cm_y5": {
+   "expr": "move_rpm*(1-cac_rate-pay_rate_move-srv_rate)-mgr_cost_m/(mgr_cap/(1-ai_y5))",
+   "note": "공헌이익 5년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cmr_y1": {
+   "expr": "1-cac_rate-pay_rate_move-srv_rate-mgr_cost_m/(mgr_cap/(1-ai_y1))/move_rpm",
+   "note": "공헌이익률 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cmr_y5": {
+   "expr": "1-cac_rate-pay_rate_move-srv_rate-mgr_cost_m/(mgr_cap/(1-ai_y5))/move_rpm",
+   "note": "공헌이익률 5년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_rev_y1": {
+   "expr": "move_rpm",
+   "note": "이사 1건 매출 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cac_y1": {
+   "expr": "move_rpm*cac_rate",
+   "note": "고객 확보비 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_pay_y1": {
+   "expr": "move_rpm*pay_rate_move",
+   "note": "거래 비용 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_srv_y1": {
+   "expr": "move_rpm*srv_rate",
+   "note": "서버·AI 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "move_fee_share": {
+   "expr": "move_fee / move_rpm"
+  },
+  "move_cs_share": {
+   "expr": "move_cs / move_rpm"
+  },
+  "move_sum_gap": {
+   "expr": "move_rpm - move_fee - move_cs",
+   "note": "0이어야 함(엑셀 1건 금액 = 업체 연결 + 이용료)"
   },
   "st1": {
    "expr": "fee_clean"
@@ -580,28 +587,53 @@
   "chk_cm": {
    "expr": "wf_l4 - blk_cm_y5",
    "note": "0이어야 함(폭포 끝 = 블록 공헌이익)"
+  },
+  "nonmove_share_y5": {
+   "expr": "(rev_com_y5 + rev_care_y5) / rev_y5",
+   "note": "5년 차 이사 밖 매출 비중 = (커머스 + 케어) ÷ 영업수익, 한눈에 보기 G22:G25 (2026-12-06, 간단 점검 G68 대신)"
+  },
+  "mkt_target_rate": {
+   "expr": "mkt_target / mkt_moving"
+  },
+  "mkt_som_hh": {
+   "expr": "mkt_target * mkt_som_rate"
   }
  },
  "slides": {
   "bm_move": {
    "slide_id": 282,
-   "title": "BUSINESS MODEL · 이사(29장)"
+   "title": "BUSINESS MODEL · 이사(29장)",
+   "match": "BUSINESS MODEL · 이사"
   },
   "bm_cm": {
    "slide_id": 327,
-   "title": "BUSINESS MODEL · 이사 1건 공헌이익(30장)"
+   "title": "BUSINESS MODEL · 이사 1건 공헌이익(30장)",
+   "match": "BUSINESS MODEL · 이사 1건 매출과 남는 돈"
   },
   "revenue_plan": {
    "slide_id": 288,
-   "title": "REVENUE PLAN(35장)"
+   "title": "REVENUE PLAN(35장)",
+   "match": "REVENUE PLAN"
   },
   "pl5": {
    "slide_id": 293,
-   "title": "5개년 P&L(40장)"
+   "title": "5개년 P&L(40장)",
+   "match": "5개년 P&L"
   },
   "lineup": {
    "slide_id": 326,
-   "title": "PRODUCT LINEUP(28장)"
+   "title": "PRODUCT LINEUP(28장)",
+   "match": "PRODUCT LINEUP"
+  },
+  "market_size": {
+   "slide_id": 315,
+   "title": "MARKET SIZE(62장, 보관)",
+   "match": "MARKET SIZE"
+  },
+  "bm_cm_calc": {
+   "slide_id": 328,
+   "title": "BUSINESS MODEL · 이사 1건 공헌이익(31장, 새로 만듦)",
+   "match": "BUSINESS MODEL · 이사 1건 공헌이익"
   }
  },
  "shapes": [
@@ -831,7 +863,7 @@
    "slide": "revenue_plan",
    "tag": "p33_source",
    "name": "Google Shape;1614;p150",
-   "text": "자료: 당사 추정(BM v5 5개년 규모화). 수수료만 매출. 커머스 거래액 = 커머스 수수료 ÷ 수수료율 {com_rate|pct0}%, 케어 구독 가구는 어림값"
+   "text": "자료: 당사 추정(BM v5 5개년 손익). 수수료만 매출. 커머스 거래액 = 커머스 수수료 ÷ 수수료율 {com_rate|pct0}%, 케어 구독 가구는 어림값"
   },
   {
    "slide": "pl5",
@@ -1782,6 +1814,240 @@
    "tag": "cm_card_note",
    "name": "CM_card_note",
    "text": "AI가 맡는 매니저 일\r{ai_y1|pct0}% → {ai_y5|pct0}%\r1건 인건비\r{blk_mgr_y1|man1}만 → {blk_mgr_y5|man1}만 원"
+  },
+  {
+   "slide": "market_size",
+   "tag": "p62_2347",
+   "name": "Google Shape;2347;p177",
+   "text": "연간 이사 가구 약 {mkt_moving|man0}만, 타깃 조건에 맞는 가구부터 시작"
+  },
+  {
+   "slide": "market_size",
+   "tag": "p62_2355",
+   "name": "Google Shape;2355;p177",
+   "text": "약 {mkt_moving|man0}만 가구"
+  },
+  {
+   "slide": "market_size",
+   "tag": "p62_2361",
+   "name": "Google Shape;2361;p177",
+   "text": "타깃 조건 가구 {mkt_target_rate|pct0}%(약 {mkt_target|man0}만 가구) × 가구당 거래액 759만 원"
+  },
+  {
+   "slide": "market_size",
+   "tag": "p62_2365",
+   "name": "Google Shape;2365;p177",
+   "text": "타깃 가구의 {mkt_som_rate|pct0}%(약 {mkt_som_hh|cnt100}가구)를 확보할 때의 연 거래액. MVP 결과로 다시 산정"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_src",
+   "name": "bmcalc_src",
+   "text": "자료: 당사 추정(BM v5). 업체 수수료는 직거래 이탈 {leak|pct0}% 뺀 값. 고객 확보비 {cac_rate|pct0}%·거래 비용 {pay_rate_move|pct0}%·서버·AI {srv_rate|pct1}%와 AI가 맡는 일은 팀 가정, 회사 전체 비율을 이사 1건에 적용"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_title",
+   "name": "bmcalc_title",
+   "text": "이사 1건에서 네 가지로 받고, 비용을 빼면 5년 차에 {blk_cm_y5|man1}만 원이 남습니다"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_f_clean",
+   "name": "bmcalc_f_clean",
+   "text": "업체가 냄 · {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% × 수수료 {clean_rate|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_amt_clean",
+   "name": "bmcalc_amt_clean",
+   "text": "{fee_clean|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_f_reno",
+   "name": "bmcalc_f_reno",
+   "text": "업체가 냄 · {reno_amt|man0}만 원 × 이용 {reno_use|pct0}% × 수수료 {reno_rate|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_amt_reno",
+   "name": "bmcalc_amt_reno",
+   "text": "{fee_reno|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_f_ac",
+   "name": "bmcalc_f_ac",
+   "text": "업체가 냄 · {ac_amt|man0}만 원 × 이용 {ac_use|pct0}% × 수수료 {ac_rate|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_amt_ac",
+   "name": "bmcalc_amt_ac",
+   "text": "{fee_ac|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_f_cs",
+   "name": "bmcalc_f_cs",
+   "text": "고객이 냄 · {cs_price|man0}만 원, {cs_payrate|inv}명 중 1명"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_amt_cs",
+   "name": "bmcalc_amt_cs",
+   "text": "{move_cs|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_lsum",
+   "name": "bmcalc_lsum",
+   "text": "합계 {blk_rev_y5|man1}만 원 = 업체 {move_fee|man1}만 + 고객 {move_cs|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_rev",
+   "name": "bmcalc_v1_rev",
+   "text": "{blk_rev_y1|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_rev",
+   "name": "bmcalc_v5_rev",
+   "text": "{blk_rev_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_fee",
+   "name": "bmcalc_v1_fee",
+   "text": "{move_fee|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_fee",
+   "name": "bmcalc_v5_fee",
+   "text": "{move_fee|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_cs",
+   "name": "bmcalc_v1_cs",
+   "text": "{move_cs|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_cs",
+   "name": "bmcalc_v5_cs",
+   "text": "{move_cs|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_r_cac",
+   "name": "bmcalc_r_cac",
+   "text": "고객 확보비 · 매출의 {cac_rate|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_cac",
+   "name": "bmcalc_v1_cac",
+   "text": "−{blk_cac_y1|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_cac",
+   "name": "bmcalc_v5_cac",
+   "text": "−{blk_cac_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_r_pay",
+   "name": "bmcalc_r_pay",
+   "text": "거래 비용 · 결제·쿠폰 등 {pay_rate_move|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_pay",
+   "name": "bmcalc_v1_pay",
+   "text": "−{blk_pay_y1|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_pay",
+   "name": "bmcalc_v5_pay",
+   "text": "−{blk_pay_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_r_mgr",
+   "name": "bmcalc_r_mgr",
+   "text": "매니저 인건비 · AI가 일 {ai_y1|pct0}→{ai_y5|pct0}% 맡음"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_mgr",
+   "name": "bmcalc_v1_mgr",
+   "text": "−{blk_mgr_y1|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_mgr",
+   "name": "bmcalc_v5_mgr",
+   "text": "−{blk_mgr_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_r_srv",
+   "name": "bmcalc_r_srv",
+   "text": "서버·AI · 매출의 {srv_rate|pct1}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_srv",
+   "name": "bmcalc_v1_srv",
+   "text": "−{blk_srv_y1|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_srv",
+   "name": "bmcalc_v5_srv",
+   "text": "−{blk_srv_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_cm",
+   "name": "bmcalc_v1_cm",
+   "text": "{blk_cm_y1|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_cm",
+   "name": "bmcalc_v5_cm",
+   "text": "{blk_cm_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v1_cmr",
+   "name": "bmcalc_v1_cmr",
+   "text": "{blk_cmr_y1|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_v5_cmr",
+   "name": "bmcalc_v5_cmr",
+   "text": "{blk_cmr_y5|pct0}%"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_why",
+   "name": "bmcalc_why",
+   "text": "이익률이 오르는 이유: AI가 맡는 매니저 일이 {ai_y1|pct0}%에서 {ai_y5|pct0}%로 늘어 1건 인건비가 {blk_mgr_y1|man1}만 원에서 {blk_mgr_y5|man1}만 원으로 줄어듦"
+  },
+  {
+   "slide": "bm_cm_calc",
+   "tag": "bmcalc_lnote",
+   "name": "bmcalc_lnote",
+   "text": "이사 1건당 · 업체 몫은 직거래 이탈 {leak|pct0}% 뺀 값"
   }
  ],
  "areas": [
@@ -1911,7 +2177,8 @@
      "offset": -13.2
     }
    ],
-   "k_note": "2026-12-06 탑라인 300억에 맞춰 세로 축척 줄임(5년 차 높이 그대로)"
+   "k_note": "2026-12-06 자동 축척: 5년 동안 가장 큰 누적 매출이 top_y(88.9pt)에 닿도록 k = (base − top_y) ÷ 최대 누적 매출. k는 top_y가 없을 때만 씀",
+   "top_y": 88.9
   }
  ],
  "non_bm_slides_about": "시장 통계·리서치 인용만 있는 장(2026-12-06 점검: BM 숫자 없음). 새 BM 숫자를 이런 장에 넣으면 여기서 빼고 매핑을 추가",
@@ -2141,10 +2408,6 @@
    "at": 61
   },
   {
-   "slide_id": 315,
-   "at": 62
-  },
-  {
    "slide_id": 316,
    "at": 63
   },
@@ -2184,5 +2447,220 @@
    "slide_id": 325,
    "at": 72
   }
- ]
+ ],
+ "order": {
+  "p28_fee": 8,
+  "p28_feeshare": 12,
+  "p28_cs": 17,
+  "p28_csshare": 21,
+  "p28_total": 24,
+  "p28_csprice": 16,
+  "p28_cspay": 18,
+  "p28_feebar": 11,
+  "p28_csbar": 20,
+  "p33_moves_y1": 14,
+  "p33_care_y1": 21,
+  "p33_gmv_y1": 44,
+  "p33_rev_y1": 54,
+  "p33_moves_y2": 15,
+  "p33_care_y2": 22,
+  "p33_gmv_y2": 45,
+  "p33_rev_y2": 55,
+  "p33_moves_y3": 16,
+  "p33_care_y3": 23,
+  "p33_gmv_y3": 46,
+  "p33_rev_y3": 56,
+  "p33_moves_y4": 17,
+  "p33_care_y4": 24,
+  "p33_gmv_y4": 47,
+  "p33_rev_y4": 57,
+  "p33_moves_y5": 18,
+  "p33_care_y5": 25,
+  "p33_gmv_y5": 48,
+  "p33_rev_y5": 58,
+  "p33_card1_kpi": 30,
+  "p33_card2_title": 34,
+  "p33_card2_kpi": 35,
+  "p33_card2_list": 36,
+  "p33_card3_kpi": 40,
+  "p33_card3_list": 41,
+  "p33_note_profit": 62,
+  "p33_source": 42,
+  "p38_rev_y1": 14,
+  "p38_rev_y2": 15,
+  "p38_rev_y3": 16,
+  "p38_rev_y4": 17,
+  "p38_rev_y5": 18,
+  "p38_rev_move_y1": 20,
+  "p38_rev_move_y2": 21,
+  "p38_rev_move_y3": 22,
+  "p38_rev_move_y4": 23,
+  "p38_rev_move_y5": 24,
+  "p38_rev_com_y1": 26,
+  "p38_rev_com_y2": 27,
+  "p38_rev_com_y3": 28,
+  "p38_rev_com_y4": 29,
+  "p38_rev_com_y5": 30,
+  "p38_rev_care_y1": 32,
+  "p38_rev_care_y2": 33,
+  "p38_rev_care_y3": 34,
+  "p38_rev_care_y4": 35,
+  "p38_rev_care_y5": 36,
+  "p38_growth_y1": 38,
+  "p38_growth_y2": 39,
+  "p38_growth_y3": 40,
+  "p38_growth_y4": 41,
+  "p38_growth_y5": 42,
+  "p38_opex_y1": 44,
+  "p38_opex_y2": 45,
+  "p38_opex_y3": 46,
+  "p38_opex_y4": 47,
+  "p38_opex_y5": 48,
+  "p38_cac_y1": 50,
+  "p38_cac_y2": 51,
+  "p38_cac_y3": 52,
+  "p38_cac_y4": 53,
+  "p38_cac_y5": 54,
+  "p38_mgr_y1": 56,
+  "p38_mgr_y2": 57,
+  "p38_mgr_y3": 58,
+  "p38_mgr_y4": 59,
+  "p38_mgr_y5": 60,
+  "p38_hq_y1": 62,
+  "p38_hq_y2": 63,
+  "p38_hq_y3": 64,
+  "p38_hq_y4": 65,
+  "p38_hq_y5": 66,
+  "p38_pay_y1": 68,
+  "p38_pay_y2": 69,
+  "p38_pay_y3": 70,
+  "p38_pay_y4": 71,
+  "p38_pay_y5": 72,
+  "p38_server_y1": 74,
+  "p38_server_y2": 75,
+  "p38_server_y3": 76,
+  "p38_server_y4": 77,
+  "p38_server_y5": 78,
+  "p38_etc_y1": 80,
+  "p38_etc_y2": 81,
+  "p38_etc_y3": 82,
+  "p38_etc_y4": 83,
+  "p38_etc_y5": 84,
+  "p38_op_y1": 86,
+  "p38_op_y2": 87,
+  "p38_op_y3": 88,
+  "p38_op_y4": 89,
+  "p38_op_y5": 90,
+  "p38_opm_y1": 92,
+  "p38_opm_y2": 93,
+  "p38_opm_y3": 94,
+  "p38_opm_y4": 95,
+  "p38_opm_y5": 96,
+  "p38_moves_y1": 105,
+  "p38_moves_y2": 106,
+  "p38_moves_y3": 107,
+  "p38_moves_y4": 108,
+  "p38_moves_y5": 109,
+  "p38_gmv_y1": 111,
+  "p38_gmv_y2": 112,
+  "p38_gmv_y3": 113,
+  "p38_gmv_y4": 114,
+  "p38_gmv_y5": 115,
+  "p38_care_y1": 117,
+  "p38_care_y2": 118,
+  "p38_care_y3": 119,
+  "p38_care_y4": 120,
+  "p38_care_y5": 121,
+  "p38_cac_label": 49,
+  "p38_mgr_label": 55,
+  "lu_csprice": 40,
+  "lu_careprice": 41,
+  "lu_movefee": 45,
+  "lu_cspay": 46,
+  "lu_careshare": 47,
+  "cm_src": 1,
+  "cm_seg_clean": 3,
+  "cm_tick_clean": 4,
+  "cm_seglab_clean": 5,
+  "cm_seg_reno": 6,
+  "cm_tick_reno": 7,
+  "cm_seglab_reno": 8,
+  "cm_seg_ac": 9,
+  "cm_tick_ac": 10,
+  "cm_seglab_ac": 11,
+  "cm_seg_cs": 12,
+  "cm_tick_cs": 13,
+  "cm_seglab_cs": 14,
+  "cm_val_rev": 15,
+  "cm_sub_rev": 17,
+  "cm_conn_cac": 18,
+  "cm_bar_cac": 19,
+  "cm_val_cac": 20,
+  "cm_sub_cac": 22,
+  "cm_conn_pay": 23,
+  "cm_bar_pay": 24,
+  "cm_val_pay": 25,
+  "cm_sub_pay": 27,
+  "cm_conn_mgr": 28,
+  "cm_bar_mgr": 29,
+  "cm_val_mgr": 30,
+  "cm_sub_mgr": 32,
+  "cm_conn_srv": 33,
+  "cm_bar_srv": 34,
+  "cm_val_srv": 35,
+  "cm_sub_srv": 37,
+  "cm_conn_cm": 38,
+  "cm_bar_cm": 39,
+  "cm_val_cm": 40,
+  "cm_sub_cm": 42,
+  "cm_card_y5": 45,
+  "cm_card_y1": 46,
+  "cm_card_note": 48,
+  "p28_feetrack": 10,
+  "p28_cstrack": 19,
+  "p33_area_move": 52,
+  "p33_area_com": 51,
+  "p33_area_care": 50,
+  "p33_marker_y2": 59,
+  "p33_marker_y3": 61,
+  "p62_2347": 1,
+  "p62_2355": 9,
+  "p62_2361": 15,
+  "p62_2365": 19,
+  "bmcalc_src": 1,
+  "bmcalc_title": 2,
+  "bmcalc_f_clean": 8,
+  "bmcalc_amt_clean": 9,
+  "bmcalc_f_reno": 13,
+  "bmcalc_amt_reno": 14,
+  "bmcalc_f_ac": 18,
+  "bmcalc_amt_ac": 19,
+  "bmcalc_f_cs": 23,
+  "bmcalc_amt_cs": 24,
+  "bmcalc_lsum": 25,
+  "bmcalc_v1_rev": 31,
+  "bmcalc_v5_rev": 32,
+  "bmcalc_v1_fee": 34,
+  "bmcalc_v5_fee": 35,
+  "bmcalc_v1_cs": 37,
+  "bmcalc_v5_cs": 38,
+  "bmcalc_r_cac": 40,
+  "bmcalc_v1_cac": 41,
+  "bmcalc_v5_cac": 42,
+  "bmcalc_r_pay": 43,
+  "bmcalc_v1_pay": 44,
+  "bmcalc_v5_pay": 45,
+  "bmcalc_r_mgr": 46,
+  "bmcalc_v1_mgr": 47,
+  "bmcalc_v5_mgr": 48,
+  "bmcalc_r_srv": 49,
+  "bmcalc_v1_srv": 50,
+  "bmcalc_v5_srv": 51,
+  "bmcalc_v1_cm": 54,
+  "bmcalc_v5_cm": 55,
+  "bmcalc_v1_cmr": 57,
+  "bmcalc_v5_cmr": 58,
+  "bmcalc_why": 60,
+  "bmcalc_lnote": 4
+ }
 }

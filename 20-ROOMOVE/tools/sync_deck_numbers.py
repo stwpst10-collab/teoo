@@ -12,7 +12,10 @@
   python tools/sync_deck_numbers.py --values         # 엑셀에서 읽은 값과 표시 형식만 출력
 
 규칙
-- 엑셀은 읽기만 한다(openpyxl data_only: 마지막으로 저장된 계산값). 엑셀에서 고친 뒤 꼭 저장하고 돌린다.
+- 엑셀은 읽기만 한다. BM 엑셀이 Excel 창에 열려 있으면 그 창의 값(저장 안 된 수정 포함)을 COM으로 읽고,
+  열려 있지 않으면 저장된 파일(openpyxl data_only)을 읽는다. --from-file 로 저장 값을 강제. 엑셀을 저장·닫지 않는다.
+- 구글 슬라이드 왕복으로 태그·도형 이름이 바뀌어도 찾도록: 장은 태그 NUMSLIDE → SlideID → 제목 글(match),
+  도형은 태그 NUM → 도형 이름 → 장 안 도형 순서(order) 순으로 찾는다. --record 로 지금 순서·제목을 JSON에 적어 둔다.
 - 덱은 열려 있는 PowerPoint 창을 파일 경로 모니커로 잡는다(다른 PowerPoint 인스턴스를 잡지 않게).
   열려 있지 않으면 파일을 열어 고치고 저장한 뒤 그 사본만 닫는다.
 - 글자만 바꾼다: 기존 글과 새 글의 앞뒤 공통 부분을 남기고 가운데 바뀐 글자만 교체(서식 유지).
@@ -69,6 +72,10 @@ def f_eok(v):           # 0.2억 / 2.4억 / 26억 / 149억 (10억 미만은 소�
     if abs(v) < 1e-12:
         return '–'
     return (_num(v, 1) if abs(v) < 10 else _num(v, 0)) + '억'
+
+
+def f_cnt100(v):        # 3510 → 3,500 (백 단위 반올림)
+    return _num(rnd(v, -2), 0)
 
 
 def f_man(v):           # 154 / 1,386 / 1.2만
@@ -139,20 +146,7 @@ def render(tpl, vals):
 
 
 # ---------------- 엑셀 ----------------
-def load_values(cfg):
-    import openpyxl
-    path = os.path.join(ROOT, cfg['excel'])
-    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-    vals, pending = {}, []
-    for key, spec in cfg['values'].items():
-        if 'cell' in spec:
-            v = wb[spec['sheet']][spec['cell']].value
-            if v is None:
-                if 'fallback' in spec:   # 새 엑셀 칸이 아직 없는 동안: 기존 칸으로 같은 값을 계산(경고 출력)
-                    pending.append(key)
-                    continue
-                raise ValueError(f'{key}: {spec["sheet"]}!{spec["cell"]} 값이 비었음(엑셀을 저장했는지 확인)')
-            vals[key] = v
+def _finish_values(cfg, vals, pending):
     for key in pending:
         spec = cfg['values'][key]
         vals[key] = eval(spec['fallback'], {'__builtins__': {}, 'max': max, 'min': min}, dict(vals))
@@ -162,8 +156,55 @@ def load_values(cfg):
     for key, spec in cfg['values'].items():   # 계산 값(앞의 값만 씀)
         if 'expr' in spec:
             vals[key] = eval(spec['expr'], {'__builtins__': {}, 'max': max, 'min': min}, dict(vals))
-    wb.close()
     return vals
+
+
+def _read_cells(cfg, get):
+    vals, pending = {}, []
+    for key, spec in cfg['values'].items():
+        if 'cell' in spec:
+            v = get(spec['sheet'], spec['cell'])
+            if v is None:
+                if 'fallback' in spec:   # 새 엑셀 칸이 아직 없는 동안: 기존 칸으로 같은 값을 계산(경고 출력)
+                    pending.append(key)
+                    continue
+                raise ValueError(f'{key}: {spec["sheet"]}!{spec["cell"]} 값이 비었음')
+            vals[key] = v
+    return _finish_values(cfg, vals, pending)
+
+
+def open_workbook(cfg):
+    """Excel 창에 열려 있는 BM 통합문서(저장 안 된 값 포함). 없으면 None. 읽기만 한다."""
+    try:
+        import win32com.client
+        xl = win32com.client.GetActiveObject('Excel.Application')
+    except Exception:
+        return None
+    name = os.path.basename(cfg['excel']).lower()
+    for wb in xl.Workbooks:
+        if wb.Name.lower() == name:
+            return wb
+    return None
+
+
+def load_values(cfg, source='auto'):
+    """source: auto(열린 Excel 우선, 없으면 저장된 파일) / open / file.
+    열린 Excel에서는 Range.Value(화면에 보이는 계산값, 저장 안 된 수정 포함)를 읽기만 한다."""
+    if source in ('auto', 'open'):
+        wb = open_workbook(cfg)
+        if wb is not None:
+            print(f'(엑셀 원천) 열린 Excel 창: {wb.Name} · 저장 상태 Saved={wb.Saved}', file=sys.stderr)
+            return _read_cells(cfg, lambda sh, c: com_retry(lambda: wb.Worksheets(sh).Range(c).Value))
+        if source == 'open':
+            raise RuntimeError('Excel 창에 BM 엑셀이 열려 있지 않음')
+    import openpyxl
+    path = os.path.join(ROOT, cfg['excel'])
+    print(f'(엑셀 원천) 저장된 파일: {cfg["excel"]} (마지막 저장 값)', file=sys.stderr)
+    wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
+    try:
+        return _read_cells(cfg, lambda sh, c: wb[sh][c].value)
+    finally:
+        wb.close()
 
 
 # ---------------- PowerPoint ----------------
@@ -203,6 +244,30 @@ def tag(obj, name):
         return ''
 
 
+def _texts(slide):
+    out = []
+    for s in iter_shapes(slide.Shapes):
+        try:
+            if s.HasTextFrame and s.TextFrame.HasText:
+                out.append(s.TextFrame.TextRange.Text.strip())
+        except Exception:
+            pass
+    return out
+
+
+def slide_title(slide):
+    """맨 위에 있는 글 상자(제목) 글. --record 에서 장 찾기 대체 규칙용으로 적어 둔다."""
+    best = None
+    for s in slide.Shapes:
+        try:
+            if s.HasTextFrame and s.TextFrame.HasText and s.TextFrame.TextRange.Text.strip():
+                if best is None or (s.Top, s.Left) < (best.Top, best.Left):
+                    best = s
+        except Exception:
+            pass
+    return best.TextFrame.TextRange.Text.strip() if best is not None else ''
+
+
 def find_slides(pres, cfg):
     out = {}
     for key, spec in cfg['slides'].items():
@@ -218,30 +283,41 @@ def find_slides(pres, cfg):
                     sl.Tags.Add('NUMSLIDE', key)
                     print(f'  (장 태그 다시 닮: {key} → {sl.SlideIndex}장)')
                     break
+        if hit is None and spec.get('match'):   # 구글 왕복으로 태그·SlideID가 바뀐 경우: 제목 글로
+            cands = [sl for sl in pres.Slides if spec['match'] in _texts(sl)]
+            if len(cands) == 1:
+                hit = cands[0]
+                hit.Tags.Add('NUMSLIDE', key)
+                print(f'  (제목 "{spec["match"]}"으로 장 찾음: {key} → {hit.SlideIndex}장, 태그 다시 닮)')
+            elif len(cands) > 1:
+                raise RuntimeError(f'제목 "{spec["match"]}" 장이 {len(cands)}개: ' +
+                                   ', '.join(str(c.SlideIndex) for c in cands) + ' (NUMSLIDE 태그로 지정)')
         if hit is None:
-            raise RuntimeError(f'장을 못 찾음: {key} (태그 NUMSLIDE={key} 또는 SlideID {spec["slide_id"]})')
+            raise RuntimeError(f'장을 못 찾음: {key} (태그 NUMSLIDE={key}, SlideID {spec["slide_id"]}, 제목 {spec.get("match")!r})')
         out[key] = hit
     return out
 
 
 _INDEX = {}
+ORDER = {}   # 도형 키 → 장 안 도형 순서(iter_shapes 순서, 0부터). JSON의 "order"
 
 
 def _index(slide):
     sid = slide.SlideID
     if sid not in _INDEX:
-        by_tag, by_name = {}, {}
+        by_tag, by_name, seq = {}, {}, []
         for s in iter_shapes(slide.Shapes):
             t = tag(s, 'NUM')
             if t:
                 by_tag[t] = s
             by_name.setdefault(s.Name, s)
-        _INDEX[sid] = (by_tag, by_name)
+            seq.append(s)
+        _INDEX[sid] = (by_tag, by_name, seq)
     return _INDEX[sid]
 
 
 def find_shape(slide, key, name):
-    by_tag, by_name = _index(slide)
+    by_tag, by_name, seq = _index(slide)
     if key in by_tag:
         return by_tag[key]
     if name in by_name:
@@ -250,7 +326,35 @@ def find_shape(slide, key, name):
         by_tag[key] = s
         print(f'  (도형 태그 다시 닮: {key} ← {name})')
         return s
-    raise RuntimeError(f'{slide.SlideIndex}장에서 도형을 못 찾음: NUM={key} / 이름 {name}')
+    o = ORDER.get(key)
+    if o is not None and o < len(seq):   # 구글 왕복으로 이름이 바뀐 경우: 도형 순서로
+        s = seq[o]
+        s.Tags.Add('NUM', key)
+        by_tag[key] = s
+        print(f'  (도형 순서 {o}번으로 찾음, 태그 다시 닮: {key} ← {s.Name}) 결과를 눈으로 확인할 것')
+        return s
+    raise RuntimeError(f'{slide.SlideIndex}장에서 도형을 못 찾음: NUM={key} / 이름 {name} / 순서 {o}')
+
+
+def record(cfg, pres, map_path):
+    """지금 덱에서 각 매핑 도형의 순서·이름과 장 제목을 JSON에 적어 둔다(대체 규칙용)."""
+    slides = find_slides(pres, cfg)
+    for key, sl in slides.items():
+        cfg['slides'][key]['match'] = slide_title(sl)
+    items = list(cfg['shapes'])
+    for e in cfg['shapes']:
+        if e.get('kind') == 'bar':
+            items.append({'slide': e['slide'], 'tag': e['track_tag'], 'name': e['track_name'], '_track_of': e})
+    for a in cfg.get('areas', []):
+        items += [dict(x, slide=a['slide']) for x in a['series'] + a.get('follow', [])]
+    orders = cfg.setdefault('order', {})
+    for e in items:
+        sl = slides[e['slide']]
+        s = find_shape(sl, e['tag'], e['name'])
+        seq = _index(sl)[2]
+        orders[e['tag']] = next(i for i, x in enumerate(seq) if x.Id == s.Id)
+    json.dump(cfg, open(map_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'기록: 장 {len(slides)}개 제목, 도형 {len(orders)}개 순서 → {map_path}')
 
 
 def text_of(s):
@@ -283,15 +387,21 @@ def replace_text(s, new):
 def area_points(spec, vals):
     """누적 면적의 꼭짓점 y(연도별). 위 시리즈일수록 앞 시리즈를 더함."""
     out = {}
+    k = spec['k']
+    if 'top_y' in spec:   # 자동 축척: 가장 큰 누적 값이 top_y에 닿게(엑셀 규모가 바뀌어도 그래프 높이 유지)
+        tot = [sum(vals[ser['keys'][i]] for ser in spec['series']) for i in range(len(spec['x']))]
+        if max(tot) > 0:
+            k = (spec['base'] - spec['top_y']) / max(tot)
     acc = [0.0] * len(spec['x'])
     for ser in spec['series']:
-        acc = [a + vals[k] for a, k in zip(acc, ser['keys'])]
-        out[ser['tag']] = [spec['base'] - a * spec['k'] for a in acc]
+        acc = [a + vals[kk] for a, kk in zip(acc, ser['keys'])]
+        out[ser['tag']] = [spec['base'] - a * k for a in acc]
     return out
 
 
 # ---------------- 점검·반영 ----------------
 def run(cfg, vals, pres, apply, scan_all=False):
+    ORDER.update(cfg.get('order', {}))
     slides = find_slides(pres, cfg)
     diffs, changed = [], []
     mapped_ids = set()
@@ -406,13 +516,23 @@ def main():
     g.add_argument('--check', action='store_true')
     g.add_argument('--apply', action='store_true')
     g.add_argument('--values', action='store_true')
+    g.add_argument('--record', action='store_true', help='도형 순서·장 제목을 JSON에 기록(구글 왕복 대비)')
     ap.add_argument('--render', nargs='*', type=int, help='PNG로 뽑을 장 번호')
     ap.add_argument('--map', default=MAP_PATH)
     ap.add_argument('--all', action='store_true', help='BM 아닌 장(non_bm_slides)도 숫자 글 개수를 셈')
+    ap.add_argument('--from-file', action='store_true', help='열린 Excel 대신 저장된 엑셀 파일 값을 씀')
     args = ap.parse_args()
 
     cfg = json.load(open(args.map, encoding='utf-8'))
-    vals = load_values(cfg)
+    if args.record:
+        pres, opened_here = open_deck(cfg)
+        try:
+            record(cfg, pres, args.map)
+        finally:
+            if opened_here:
+                pres.Close()
+        return 0
+    vals = load_values(cfg, 'file' if args.from_file else 'auto')
     if args.values:
         for k, v in vals.items():
             print(f'{k:22s} {v}')
