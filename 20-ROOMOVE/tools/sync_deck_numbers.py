@@ -17,6 +17,7 @@
   열려 있지 않으면 파일을 열어 고치고 저장한 뒤 그 사본만 닫는다.
 - 글자만 바꾼다: 기존 글과 새 글의 앞뒤 공통 부분을 남기고 가운데 바뀐 글자만 교체(서식 유지).
 - 그래프(33장 매출 면적)는 꼭짓점 위치만 옮기고, 라벨·점선은 꼭짓점과의 간격을 유지해 따라 움직인다.
+- 값에 "fallback"(기존 칸으로 같은 값을 내는 식)을 두면, 그 엑셀 칸이 아직 비어 있을 때 대체 계산을 쓰고 경고만 낸다.
 - 폭포 그래프(30장 이사 1건 공헌이익): kind "vbar"는 막대 위 끝·높이(base − k×값), kind "ypos"는 라벨·연결선 위 끝을 맞춘다.
 - 매핑 키 추가: JSON "values"에 엑셀 칸(또는 다른 값으로 계산하는 expr)을 넣고, "shapes"에 도형 태그와
   템플릿("{키|형식}")을 넣은 뒤, 덱 도형에 태그 NUM=<도형 키>를 단다(--tag 로 이름 기준 일괄 태그).
@@ -142,13 +143,22 @@ def load_values(cfg):
     import openpyxl
     path = os.path.join(ROOT, cfg['excel'])
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-    vals = {}
+    vals, pending = {}, []
     for key, spec in cfg['values'].items():
         if 'cell' in spec:
             v = wb[spec['sheet']][spec['cell']].value
             if v is None:
+                if 'fallback' in spec:   # 새 엑셀 칸이 아직 없는 동안: 기존 칸으로 같은 값을 계산(경고 출력)
+                    pending.append(key)
+                    continue
                 raise ValueError(f'{key}: {spec["sheet"]}!{spec["cell"]} 값이 비었음(엑셀을 저장했는지 확인)')
             vals[key] = v
+    for key in pending:
+        spec = cfg['values'][key]
+        vals[key] = eval(spec['fallback'], {'__builtins__': {}, 'max': max, 'min': min}, dict(vals))
+    if pending:
+        print(f'(주의) 엑셀 칸이 비어 대체 계산을 쓴 값 {len(pending)}개: ' + ', '.join(
+            f'{k}({cfg["values"][k]["cell"]})' for k in pending), file=sys.stderr)
     for key, spec in cfg['values'].items():   # 계산 값(앞의 값만 씀)
         if 'expr' in spec:
             vals[key] = eval(spec['expr'], {'__builtins__': {}, 'max': max, 'min': min}, dict(vals))
