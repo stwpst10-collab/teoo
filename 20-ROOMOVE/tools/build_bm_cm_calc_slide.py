@@ -1,4 +1,4 @@
-"""이사 BM 네 가지 → 이사 1건 공헌이익 계산 장(30장 바로 뒤) 만들기 (2026-12-06)
+"""이사 BM 두 가지(업체 연결 수수료·매니저 이용료) → 이사 1건 공헌이익 계산 장(30장 바로 뒤) 만들기 (2026-12-06)
 
 사용자 "우리 이사 BM은 크게 이렇게 있고 거기서 공헌이익을 계산하는 느낌으로", "PPT 장표 새로 하나 만들어 줘, 기존 거 지우지 말고".
 - 열린 팀 장표(구글 1513)에 30장(SlideID 327)을 복제해 바로 뒤에 넣고, 복제본의 라벨·자료 자리만 남긴 뒤 새로 그린다.
@@ -19,7 +19,7 @@ def rgb(h):
 
 
 INK, SUB, CARD, LINE, BLUE = rgb('111113'), rgb('6B6B70'), rgb('F3F3F5'), rgb('D4D4D8'), rgb('3D38F5')
-SEG = {'clean': rgb('3D38F5'), 'reno': rgb('5F5BF7'), 'ac': rgb('8E8AFF'), 'cs': rgb('C9C6FF')}  # 30장 받는 돈 막대 색
+SEG = {'fee': rgb('3D38F5'), 'cs': rgb('C9C6FF')}  # 30장 받는 돈 막대 색
 
 
 def add_values(cfg):
@@ -120,25 +120,27 @@ def main(rebuild=False):
         '고객 확보비 {cac_rate|pct0}%·거래 비용 {pay_rate_move|pct0}%·서버·AI {srv_rate|pct1}%와 AI가 맡는 일은 팀 가정, '
         '회사 전체 비율을 이사 1건에 적용', num=True)
     box('bmcalc_title', 40, 45, 640, 24,
-        '이사 1건에서 네 가지로 받고, 비용을 빼면 5년 차에 {blk_cm_y5|man1}만 원이 남습니다', 17, True, num=True)
+        '이사 1건에서 업체와 고객에게 받고, 비용을 빼면 5년 차에 {blk_cm_y5|man1}만 원이 남습니다', 17, True, num=True)
 
-    # 왼쪽: 이사 BM 네 가지
-    box('bmcalc_lhead', 40, 86, 150, 16, '이사 BM 네 가지', 10.5, True)
-    box('bmcalc_lnote', 150, 89, 210, 12, '이사 1건당 · 업체 몫은 직거래 이탈 {leak|pct0}% 뺀 값', 7.5, False, SUB, align=3, num=True)
+    # 왼쪽: 이사 BM 두 가지
+    box('bmcalc_lhead', 40, 86, 150, 16, '이사 BM 두 가지', 10.5, True)
+    box('bmcalc_lnote', 150, 89, 210, 12, '이사 1건당 받는 돈', 7.5, False, SUB, align=3).Tags.Add('NUMSKIP', '1')
+    # 2026-12-06 사용자: 입주청소·부분 시공·에어컨 세 칸을 '이사 업체 연결 수수료' 하나로 묶음(에어컨은 따로 크게 보일 필요 없음)
     cards = [
-        ('clean', '입주청소', '업체가 냄 · {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% × 수수료 {clean_rate|pct0}%', '{fee_clean|man1}만'),
-        ('reno', '부분 시공', '업체가 냄 · {reno_amt|man0}만 원 × 이용 {reno_use|pct0}% × 수수료 {reno_rate|pct0}%', '{fee_reno|man1}만'),
-        ('ac', '에어컨 설치', '업체가 냄 · {ac_amt|man0}만 원 × 이용 {ac_use|pct0}% × 수수료 {ac_rate|pct0}%', '{fee_ac|man1}만'),
-        ('cs', '매니저 이용료', '고객이 냄 · {cs_price|man0}만 원, {cs_payrate|inv}명 중 1명', '{move_cs|man1}만'),
+        ('fee', '이사 업체 연결 수수료', '업체가 냄 · 직거래 이탈 {leak|pct0}% 뺀 값',
+         '입주청소 {fee_clean|man1}만 · 부분 시공 {fee_reno|man1}만 · 에어컨 이전 설치 {fee_ac|man1}만', '{move_fee|man1}만'),
+        ('cs', '매니저 이용료', '고객이 냄 · {cs_price|man0}만 원, {cs_payrate|inv}명 중 1명', None, '{move_cs|man1}만'),
     ]
     y = 106
-    for k, name, formula, amt in cards:
-        rect(f'bmcalc_card_{k}', 40, y, 320, 48, CARD)
-        rect(f'bmcalc_bar_{k}', 40, y, 5, 48, SEG[k])
-        box(f'bmcalc_name_{k}', 56, y + 8, 180, 15, name, 10.5, True)
-        box(f'bmcalc_f_{k}', 56, y + 26, 220, 13, formula, 8, False, SUB, num=True)
-        box(f'bmcalc_amt_{k}', 260, y + 12, 88, 24, amt, 16, True, align=3, anchor=3, num=True)
-        y += 54
+    for k, name, payer, items, amt in cards:
+        rect(f'bmcalc_card_{k}', 40, y, 320, 100, CARD)
+        rect(f'bmcalc_bar_{k}', 40, y, 5, 100, SEG[k])
+        box(f'bmcalc_name_{k}', 58, y + 18, 190, 18, name, 13, True)
+        box(f'bmcalc_f_{k}', 58, y + 42, 200, 13, payer, 8.5, False, SUB, num=True)
+        if items:
+            box(f'bmcalc_items_{k}', 58, y + 70, 290, 12, items, 7.5, False, SUB, num=True)
+        box(f'bmcalc_amt_{k}', 240, y + 16, 108, 34, amt, 24, True, align=3, anchor=3, num=True)
+        y += 108
     box('bmcalc_lsum', 40, 324, 320, 13,
         '합계 {blk_rev_y5|man1}만 원 = 업체 {move_fee|man1}만 + 고객 {move_cs|man1}만', 8, True, align=3, num=True)
 

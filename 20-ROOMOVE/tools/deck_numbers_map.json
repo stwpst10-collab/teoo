@@ -478,6 +478,22 @@
    "cell": "C83",
    "note": "타깃 가구 대비 확보 비율"
   },
+  "blk_rev_y1": {
+   "expr": "move_rpm",
+   "note": "이사 1건 매출 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_cac_y1": {
+   "expr": "move_rpm*cac_rate",
+   "note": "고객 확보비 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_pay_y1": {
+   "expr": "move_rpm*pay_rate_move",
+   "note": "거래 비용 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
+  "blk_srv_y1": {
+   "expr": "move_rpm*srv_rate",
+   "note": "서버·AI 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
+  },
   "blk_rev_y5": {
    "expr": "move_rpm",
    "note": "이사 1건 매출 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
@@ -517,22 +533,6 @@
   "blk_cmr_y5": {
    "expr": "1-cac_rate-pay_rate_move-srv_rate-mgr_cost_m/(mgr_cap/(1-ai_y5))/move_rpm",
    "note": "공헌이익률 5년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
-  },
-  "blk_rev_y1": {
-   "expr": "move_rpm",
-   "note": "이사 1건 매출 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
-  },
-  "blk_cac_y1": {
-   "expr": "move_rpm*cac_rate",
-   "note": "고객 확보비 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
-  },
-  "blk_pay_y1": {
-   "expr": "move_rpm*pay_rate_move",
-   "note": "거래 비용 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
-  },
-  "blk_srv_y1": {
-   "expr": "move_rpm*srv_rate",
-   "note": "서버·AI 1년 차 (2026-12-06 사용자 결정: 엑셀에 A59:G66 블록을 만들지 않음, 기존 칸으로 계산)"
   },
   "move_fee_share": {
    "expr": "move_fee / move_rpm"
@@ -597,6 +597,10 @@
   },
   "mkt_som_hh": {
    "expr": "mkt_target * mkt_som_rate"
+  },
+  "mid_fee": {
+   "expr": "st3/2",
+   "note": "30장 묶은 업체 연결 수수료 칸 가운데(2026-12-06 세 칸 묶음)"
   }
  },
  "slides": {
@@ -1421,14 +1425,14 @@
    "slide": "bm_cm",
    "tag": "cm_src",
    "name": "CM_src",
-   "text": "자료: 당사 추정(BM v5, 5년 차). 업체 수수료는 직거래 이탈 {leak|pct0}% 뺀 값. 고객 확보비 {cac_rate|pct0}%와 AI가 맡는 일은 팀 가정, 회사 전체 비율을 이사 1건에 적용"
+   "text": "자료: 당사 추정(BM v5, 5년 차). 업체 수수료는 직거래 이탈 {leak|pct0}% 뺀 값(입주청소 {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% × {clean_rate|pct0}%, 부분 시공 {reno_amt|man0}만 원 × {reno_use|pct0}% × {reno_rate|pct0}%, 에어컨 이전 설치 {ac_amt|man0}만 원 × {ac_use|pct0}% × {ac_rate|pct0}%). 고객 확보비 {cac_rate|pct0}%와 AI가 맡는 일은 팀 가정, 회사 전체 비율을 이사 1건에 적용"
   },
   {
    "slide": "bm_cm",
    "kind": "vbar",
    "tag": "cm_seg_clean",
    "name": "CM_seg_clean",
-   "top": "st1",
+   "top": "st3",
    "base": 300.0,
    "k": 0.0017592592592592592
   },
@@ -1437,7 +1441,7 @@
    "kind": "ypos",
    "tag": "cm_tick_clean",
    "name": "CM_tick_clean",
-   "value": "mid1",
+   "value": "mid_fee",
    "base": 300.0,
    "k": 0.0017592592592592592,
    "offset": 0
@@ -1446,89 +1450,17 @@
    "slide": "bm_cm",
    "tag": "cm_seglab_clean",
    "name": "CM_seglab_clean",
-   "text": "입주청소 {fee_clean|man1}만\r업체: {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% × {clean_rate|pct0}%"
+   "text": "이사 업체 연결 수수료 {move_fee|man1}만\r입주청소·부분 시공·에어컨 이전 설치 등\r업체가 냄 · 직거래 이탈 {leak|pct0}% 뺀 값"
   },
   {
    "slide": "bm_cm",
    "kind": "ypos",
    "tag": "cm_seglab_clean",
    "name": "CM_seglab_clean",
-   "value": "mid1",
+   "value": "mid_fee",
    "base": 300.0,
    "k": 0.0017592592592592592,
-   "offset": -11
-  },
-  {
-   "slide": "bm_cm",
-   "kind": "vbar",
-   "tag": "cm_seg_reno",
-   "name": "CM_seg_reno",
-   "top": "st2",
-   "base": 300.0,
-   "k": 0.0017592592592592592,
-   "bottom": "st1"
-  },
-  {
-   "slide": "bm_cm",
-   "kind": "ypos",
-   "tag": "cm_tick_reno",
-   "name": "CM_tick_reno",
-   "value": "mid2",
-   "base": 300.0,
-   "k": 0.0017592592592592592,
-   "offset": 0
-  },
-  {
-   "slide": "bm_cm",
-   "tag": "cm_seglab_reno",
-   "name": "CM_seglab_reno",
-   "text": "부분 시공 {fee_reno|man1}만\r업체: {reno_amt|man0}만 원 × 이용 {reno_use|pct0}% × {reno_rate|pct0}%"
-  },
-  {
-   "slide": "bm_cm",
-   "kind": "ypos",
-   "tag": "cm_seglab_reno",
-   "name": "CM_seglab_reno",
-   "value": "mid2",
-   "base": 300.0,
-   "k": 0.0017592592592592592,
-   "offset": -11
-  },
-  {
-   "slide": "bm_cm",
-   "kind": "vbar",
-   "tag": "cm_seg_ac",
-   "name": "CM_seg_ac",
-   "top": "st3",
-   "base": 300.0,
-   "k": 0.0017592592592592592,
-   "bottom": "st2"
-  },
-  {
-   "slide": "bm_cm",
-   "kind": "ypos",
-   "tag": "cm_tick_ac",
-   "name": "CM_tick_ac",
-   "value": "mid3",
-   "base": 300.0,
-   "k": 0.0017592592592592592,
-   "offset": 0
-  },
-  {
-   "slide": "bm_cm",
-   "tag": "cm_seglab_ac",
-   "name": "CM_seglab_ac",
-   "text": "에어컨 설치 {fee_ac|man1}만\r업체: {ac_amt|man0}만 원 × 이용 {ac_use|pct0}% × {ac_rate|pct0}%"
-  },
-  {
-   "slide": "bm_cm",
-   "kind": "ypos",
-   "tag": "cm_seglab_ac",
-   "name": "CM_seglab_ac",
-   "value": "mid3",
-   "base": 300.0,
-   "k": 0.0017592592592592592,
-   "offset": -11
+   "offset": -16.5
   },
   {
    "slide": "bm_cm",
@@ -1849,43 +1781,25 @@
    "slide": "bm_cm_calc",
    "tag": "bmcalc_title",
    "name": "bmcalc_title",
-   "text": "이사 1건에서 네 가지로 받고, 비용을 빼면 5년 차에 {blk_cm_y5|man1}만 원이 남습니다"
+   "text": "이사 1건에서 업체와 고객에게 받고, 비용을 빼면 5년 차에 {blk_cm_y5|man1}만 원이 남습니다"
   },
   {
    "slide": "bm_cm_calc",
-   "tag": "bmcalc_f_clean",
-   "name": "bmcalc_f_clean",
-   "text": "업체가 냄 · {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% × 수수료 {clean_rate|pct0}%"
+   "tag": "bmcalc_f_fee",
+   "name": "bmcalc_f_fee",
+   "text": "업체가 냄 · 직거래 이탈 {leak|pct0}% 뺀 값"
   },
   {
    "slide": "bm_cm_calc",
-   "tag": "bmcalc_amt_clean",
-   "name": "bmcalc_amt_clean",
-   "text": "{fee_clean|man1}만"
+   "tag": "bmcalc_items_fee",
+   "name": "bmcalc_items_fee",
+   "text": "입주청소 {fee_clean|man1}만 · 부분 시공 {fee_reno|man1}만 · 에어컨 이전 설치 {fee_ac|man1}만"
   },
   {
    "slide": "bm_cm_calc",
-   "tag": "bmcalc_f_reno",
-   "name": "bmcalc_f_reno",
-   "text": "업체가 냄 · {reno_amt|man0}만 원 × 이용 {reno_use|pct0}% × 수수료 {reno_rate|pct0}%"
-  },
-  {
-   "slide": "bm_cm_calc",
-   "tag": "bmcalc_amt_reno",
-   "name": "bmcalc_amt_reno",
-   "text": "{fee_reno|man1}만"
-  },
-  {
-   "slide": "bm_cm_calc",
-   "tag": "bmcalc_f_ac",
-   "name": "bmcalc_f_ac",
-   "text": "업체가 냄 · {ac_amt|man0}만 원 × 이용 {ac_use|pct0}% × 수수료 {ac_rate|pct0}%"
-  },
-  {
-   "slide": "bm_cm_calc",
-   "tag": "bmcalc_amt_ac",
-   "name": "bmcalc_amt_ac",
-   "text": "{fee_ac|man1}만"
+   "tag": "bmcalc_amt_fee",
+   "name": "bmcalc_amt_fee",
+   "text": "{move_fee|man1}만"
   },
   {
    "slide": "bm_cm_calc",
@@ -2042,12 +1956,6 @@
    "tag": "bmcalc_why",
    "name": "bmcalc_why",
    "text": "이익률이 오르는 이유: AI가 맡는 매니저 일이 {ai_y1|pct0}%에서 {ai_y5|pct0}%로 늘어 1건 인건비가 {blk_mgr_y1|man1}만 원에서 {blk_mgr_y5|man1}만 원으로 줄어듦"
-  },
-  {
-   "slide": "bm_cm_calc",
-   "tag": "bmcalc_lnote",
-   "name": "bmcalc_lnote",
-   "text": "이사 1건당 · 업체 몫은 직거래 이탈 {leak|pct0}% 뺀 값"
   }
  ],
  "areas": [
@@ -2582,85 +2490,75 @@
   "cm_seg_clean": 3,
   "cm_tick_clean": 4,
   "cm_seglab_clean": 5,
-  "cm_seg_reno": 6,
-  "cm_tick_reno": 7,
-  "cm_seglab_reno": 8,
-  "cm_seg_ac": 9,
-  "cm_tick_ac": 10,
-  "cm_seglab_ac": 11,
-  "cm_seg_cs": 12,
-  "cm_tick_cs": 13,
-  "cm_seglab_cs": 14,
-  "cm_val_rev": 15,
-  "cm_sub_rev": 17,
-  "cm_conn_cac": 18,
-  "cm_bar_cac": 19,
-  "cm_val_cac": 20,
-  "cm_sub_cac": 22,
-  "cm_conn_pay": 23,
-  "cm_bar_pay": 24,
-  "cm_val_pay": 25,
-  "cm_sub_pay": 27,
-  "cm_conn_mgr": 28,
-  "cm_bar_mgr": 29,
-  "cm_val_mgr": 30,
-  "cm_sub_mgr": 32,
-  "cm_conn_srv": 33,
-  "cm_bar_srv": 34,
-  "cm_val_srv": 35,
-  "cm_sub_srv": 37,
-  "cm_conn_cm": 38,
-  "cm_bar_cm": 39,
-  "cm_val_cm": 40,
-  "cm_sub_cm": 42,
-  "cm_card_y5": 45,
-  "cm_card_y1": 46,
-  "cm_card_note": 48,
-  "p28_feetrack": 10,
-  "p28_cstrack": 19,
-  "p33_area_move": 52,
-  "p33_area_com": 51,
-  "p33_area_care": 50,
-  "p33_marker_y2": 59,
-  "p33_marker_y3": 61,
+  "cm_seg_cs": 6,
+  "cm_tick_cs": 7,
+  "cm_seglab_cs": 8,
+  "cm_val_rev": 9,
+  "cm_sub_rev": 11,
+  "cm_conn_cac": 12,
+  "cm_bar_cac": 13,
+  "cm_val_cac": 14,
+  "cm_sub_cac": 16,
+  "cm_conn_pay": 17,
+  "cm_bar_pay": 18,
+  "cm_val_pay": 19,
+  "cm_sub_pay": 21,
+  "cm_conn_mgr": 22,
+  "cm_bar_mgr": 23,
+  "cm_val_mgr": 24,
+  "cm_sub_mgr": 26,
+  "cm_conn_srv": 27,
+  "cm_bar_srv": 28,
+  "cm_val_srv": 29,
+  "cm_sub_srv": 31,
+  "cm_conn_cm": 32,
+  "cm_bar_cm": 33,
+  "cm_val_cm": 34,
+  "cm_sub_cm": 36,
+  "cm_card_y5": 39,
+  "cm_card_y1": 40,
+  "cm_card_note": 42,
   "p62_2347": 1,
   "p62_2355": 9,
   "p62_2361": 15,
   "p62_2365": 19,
   "bmcalc_src": 1,
   "bmcalc_title": 2,
-  "bmcalc_f_clean": 8,
-  "bmcalc_amt_clean": 9,
-  "bmcalc_f_reno": 13,
-  "bmcalc_amt_reno": 14,
-  "bmcalc_f_ac": 18,
-  "bmcalc_amt_ac": 19,
-  "bmcalc_f_cs": 23,
-  "bmcalc_amt_cs": 24,
-  "bmcalc_lsum": 25,
-  "bmcalc_v1_rev": 31,
-  "bmcalc_v5_rev": 32,
-  "bmcalc_v1_fee": 34,
-  "bmcalc_v5_fee": 35,
-  "bmcalc_v1_cs": 37,
-  "bmcalc_v5_cs": 38,
-  "bmcalc_r_cac": 40,
-  "bmcalc_v1_cac": 41,
-  "bmcalc_v5_cac": 42,
-  "bmcalc_r_pay": 43,
-  "bmcalc_v1_pay": 44,
-  "bmcalc_v5_pay": 45,
-  "bmcalc_r_mgr": 46,
-  "bmcalc_v1_mgr": 47,
-  "bmcalc_v5_mgr": 48,
-  "bmcalc_r_srv": 49,
-  "bmcalc_v1_srv": 50,
-  "bmcalc_v5_srv": 51,
-  "bmcalc_v1_cm": 54,
-  "bmcalc_v5_cm": 55,
-  "bmcalc_v1_cmr": 57,
-  "bmcalc_v5_cmr": 58,
-  "bmcalc_why": 60,
-  "bmcalc_lnote": 4
+  "bmcalc_f_fee": 8,
+  "bmcalc_items_fee": 9,
+  "bmcalc_amt_fee": 10,
+  "bmcalc_f_cs": 14,
+  "bmcalc_amt_cs": 15,
+  "bmcalc_lsum": 16,
+  "bmcalc_v1_rev": 22,
+  "bmcalc_v5_rev": 23,
+  "bmcalc_v1_fee": 25,
+  "bmcalc_v5_fee": 26,
+  "bmcalc_v1_cs": 28,
+  "bmcalc_v5_cs": 29,
+  "bmcalc_r_cac": 31,
+  "bmcalc_v1_cac": 32,
+  "bmcalc_v5_cac": 33,
+  "bmcalc_r_pay": 34,
+  "bmcalc_v1_pay": 35,
+  "bmcalc_v5_pay": 36,
+  "bmcalc_r_mgr": 37,
+  "bmcalc_v1_mgr": 38,
+  "bmcalc_v5_mgr": 39,
+  "bmcalc_r_srv": 40,
+  "bmcalc_v1_srv": 41,
+  "bmcalc_v5_srv": 42,
+  "bmcalc_v1_cm": 45,
+  "bmcalc_v5_cm": 46,
+  "bmcalc_v1_cmr": 48,
+  "bmcalc_v5_cmr": 49,
+  "bmcalc_why": 51,
+  "p28_feetrack": 10,
+  "p28_cstrack": 19,
+  "p33_area_move": 52,
+  "p33_area_com": 51,
+  "p33_area_care": 50,
+  "p33_marker_y2": 59,
+  "p33_marker_y3": 61
  }
 }
