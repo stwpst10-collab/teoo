@@ -1353,14 +1353,14 @@
   {
    "slide": "lineup",
    "tag": "lu_careprice",
-   "name": "LU_r3c4",
+   "name": "LU_r3c5",
    "text": "월 {care_price|man0}만 원"
   },
   {
    "slide": "lineup",
    "tag": "lu_movefee",
    "name": "LU_r4c2",
-   "text": "업체가 내는 수수료\r이사 1건 평균 {move_fee|man1}만 원"
+   "text": "업체가 내는 수수료\r작업 대금의 평균 {avg_rate|pct1}%"
   },
   {
    "slide": "lineup",
@@ -1371,8 +1371,14 @@
   {
    "slide": "lineup",
    "tag": "lu_careshare",
+   "name": "LU_r4c5",
+   "text": "케어 요금의 {care_share|pct0}%\r업체 정기 방문"
+  },
+  {
+   "slide": "lineup",
+   "tag": "lu_comshare",
    "name": "LU_r4c4",
-   "text": "케어 요금의 {care_share|pct0}%\r가구·가전 구매의 {com_rate|pct0}%"
+   "text": "판매사가 내는 수수료\r구매액의 {com_rate|pct0}%"
   },
   {
    "slide": "bm_cm",
