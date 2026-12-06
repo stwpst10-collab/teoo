@@ -1353,7 +1353,7 @@
    "slide": "lineup",
    "tag": "lu_csprice",
    "name": "LU_r3c3",
-   "text": "{cs_price|man0}만 원"
+   "text": "{cs_price|mang}만 원"
   },
   {
    "slide": "lineup",
@@ -1371,7 +1371,7 @@
    "slide": "lineup",
    "tag": "lu_cspay",
    "name": "LU_r4c3",
-   "text": "매니저 이용료\r{cs_payrate|inv}명 중 1명이 낸다고 가정"
+   "text": "프리미엄 매니저 이용료\r{cs_payrate|inv}명 중 1명이 낸다고 가정"
   },
   {
    "slide": "lineup",
@@ -1450,7 +1450,7 @@
    "slide": "bm_cm",
    "tag": "cm_seglab_cs",
    "name": "CM_seglab_cs",
-   "text": "매니저 이용료 {move_cs|man1}만\r고객: {cs_price|man0}만 원, {cs_payrate|inv}명 중 1명"
+   "text": "프리미엄 매니저 이용료 {move_cs|man2}만\r고객: {cs_price|mang}만 원, {cs_payrate|inv}명 중 1명"
   },
   {
    "slide": "bm_cm",
@@ -1482,7 +1482,7 @@
    "slide": "bm_cm",
    "tag": "cm_sub_rev",
    "name": "CM_sub_rev",
-   "text": "업체 {move_fee|man1}만\r고객 {move_cs|man1}만"
+   "text": "업체 {move_fee|man1}만\r고객 {move_cs|man2}만"
   },
   {
    "slide": "bm_cm",
@@ -1769,19 +1769,19 @@
    "slide": "bm_cm_calc",
    "tag": "bmcalc_f_cs",
    "name": "bmcalc_f_cs",
-   "text": "고객이 냄 · {cs_price|man0}만 원, {cs_payrate|inv}명 중 1명"
+   "text": "고객이 냄 · {cs_price|mang}만 원, {cs_payrate|inv}명 중 1명"
   },
   {
    "slide": "bm_cm_calc",
    "tag": "bmcalc_amt_cs",
    "name": "bmcalc_amt_cs",
-   "text": "{move_cs|man1}만"
+   "text": "{move_cs|man2}만"
   },
   {
    "slide": "bm_cm_calc",
    "tag": "bmcalc_lsum",
    "name": "bmcalc_lsum",
-   "text": "합계 {blk_rev_y5|man1}만 원 = 업체 {move_fee|man1}만 + 고객 {move_cs|man1}만"
+   "text": "합계 {blk_rev_y5|man1}만 원 = 업체 {move_fee|man1}만 + 고객 {move_cs|man2}만"
   },
   {
    "slide": "bm_cm_calc",
@@ -1811,13 +1811,13 @@
    "slide": "bm_cm_calc",
    "tag": "bmcalc_v1_cs",
    "name": "bmcalc_v1_cs",
-   "text": "{move_cs|man1}만"
+   "text": "{move_cs|man2}만"
   },
   {
    "slide": "bm_cm_calc",
    "tag": "bmcalc_v5_cs",
    "name": "bmcalc_v5_cs",
-   "text": "{move_cs|man1}만"
+   "text": "{move_cs|man2}만"
   },
   {
    "slide": "bm_cm_calc",
@@ -1937,7 +1937,7 @@
    "slide": "bm_move",
    "tag": "p28_cs",
    "name": "BM27_num_cs",
-   "text": "{cs_price|man0}만 원"
+   "text": "{cs_price|mang}만 원"
   },
   {
    "slide": "bm_cm",
@@ -2023,7 +2023,7 @@
    "slide": "action_2027",
    "tag": "ap_t2_c2",
    "name": "ap_t2_c2",
-   "text": "✓ 전환율, 이용료 결제율\r(4.9만·{cs_price|man0}만·14만 원 시험)"
+   "text": "✓ 전환율, 이용료 결제율\r({cs_price|mang}만 원 중심 가격 시험)"
   },
   {
    "slide": "action_2027",
