@@ -366,7 +366,7 @@
   "move_fee": {
    "sheet": "계산",
    "cell": "H48",
-   "note": "이사 1건 업체 연결 수수료(입주청소+부분 시공, 에어컨 설치는 2026-12-06 뺌), 3년 차E"
+   "note": "이사 1건 업체 연결 수수료(입주청소+부분 시공+짐보관, 평균 수수료율), 3년 차E"
   },
   "move_cs": {
    "sheet": "계산",
@@ -401,11 +401,6 @@
    "cell": "H46",
    "note": "이사 1건 부분 시공 수수료(이탈 뺀 값)"
   },
-  "fee_ac": {
-   "sheet": "계산",
-   "cell": "H47",
-   "note": "이사 1건 에어컨 설치 수수료(이탈 뺀 값) (2026-12-06 에어컨 설치 매출 뺌: 장표에서 안 씀, 값은 0 또는 참고)"
-  },
   "clean_use": {
    "sheet": "가정",
    "cell": "C24"
@@ -429,21 +424,6 @@
   "reno_rate": {
    "sheet": "계산",
    "cell": "H44"
-  },
-  "ac_use": {
-   "sheet": "가정",
-   "cell": "C30",
-   "note": "(2026-12-06 에어컨 설치 매출 뺌: 장표에서 안 씀, 값은 0 또는 참고)"
-  },
-  "ac_amt": {
-   "sheet": "가정",
-   "cell": "C31",
-   "note": "(2026-12-06 에어컨 설치 매출 뺌: 장표에서 안 씀, 값은 0 또는 참고)"
-  },
-  "ac_rate": {
-   "sheet": "가정",
-   "cell": "C32",
-   "note": "(2026-12-06 에어컨 설치 매출 뺌: 장표에서 안 씀, 값은 0 또는 참고)"
   },
   "leak": {
    "sheet": "가정",
@@ -490,6 +470,26 @@
    "sheet": "가정",
    "cell": "H107",
    "note": "부분 시공 수수료율(선택 시나리오 H열)"
+  },
+  "stor_use": {
+   "sheet": "가정",
+   "cell": "C30",
+   "note": "짐보관 이용률(미확인·팀 가정, 2026-12-06)"
+  },
+  "stor_amt": {
+   "sheet": "가정",
+   "cell": "C31",
+   "note": "짐보관 1건 대금(보관 부분, 미확인·팀 가정)"
+  },
+  "avg_rate": {
+   "sheet": "가정",
+   "cell": "C32",
+   "note": "업체 연결 평균 수수료율(입주청소·부분 시공·짐보관 공통, 2026-12-06)"
+  },
+  "fee_stor": {
+   "sheet": "계산",
+   "cell": "H47",
+   "note": "이사 1건 짐보관 수수료(이탈 뺀 값)"
   },
   "blk_rev_y1": {
    "expr": "move_rpm",
@@ -564,7 +564,7 @@
    "expr": "st1 + fee_reno"
   },
   "st3": {
-   "expr": "st2 + fee_ac"
+   "expr": "st2 + fee_stor"
   },
   "st4": {
    "expr": "st3 + move_cs"
@@ -614,12 +614,6 @@
   "mid_fee": {
    "expr": "st3/2",
    "note": "30장 묶은 업체 연결 수수료 칸 가운데(2026-12-06 세 칸 묶음)"
-  },
-  "rate_min": {
-   "expr": "min(rate_clean_a, rate_reno_a)"
-  },
-  "rate_max": {
-   "expr": "max(rate_clean_a, rate_reno_a)"
   }
  },
  "slides": {
@@ -1384,14 +1378,14 @@
    "slide": "bm_cm",
    "tag": "cm_src",
    "name": "CM_src",
-   "text": "자료: 당사 추정(BM v5, 5년 차). 업체 수수료는 직거래 이탈 {leak|pct0}% 뺀 값(입주청소 {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% × {clean_rate|pct0}%, 부분 시공 {reno_amt|man0}만 원 × {reno_use|pct0}% × {reno_rate|pct0}%). 고객 확보비 {cac_rate|pct0}%와 AI가 맡는 일은 팀 가정, 회사 전체 비율을 이사 1건에 적용"
+   "text": "자료: 당사 추정(BM v5, 5년 차). 업체 수수료 = (입주청소 {clean_amt|man0}만 원 × 이용 {clean_use|pct0}% + 부분 시공 {reno_amt|man0}만 원 × {reno_use|pct0}% + 짐보관 {stor_amt|man0}만 원 × {stor_use|pct0}%) × 평균 {avg_rate|pct1}% × (1 − 직거래 이탈 {leak|pct0}%). 이용률·작업 대금·수수료율은 근거 없는 팀 추정(짐보관은 미확인)"
   },
   {
    "slide": "bm_cm",
    "kind": "vbar",
    "tag": "cm_seg_clean",
    "name": "CM_seg_clean",
-   "top": "st3",
+   "top": "st1",
    "base": 300.0,
    "k": 0.0017592592592592592
   },
@@ -1409,7 +1403,7 @@
    "slide": "bm_cm",
    "tag": "cm_seglab_clean",
    "name": "CM_seglab_clean",
-   "text": "이사 업체 연결 수수료 {move_fee|man1}만\r입주청소·부분 시공\r업체가 냄 · 직거래 이탈 {leak|pct0}% 뺀 값"
+   "text": "업체 연결 수수료 {move_fee|man1}만\r입주청소·부분 시공·짐보관 업체가 냄\r작업 대금의 평균 {avg_rate|pct1}%, 일이 끝난 뒤 건당"
   },
   {
    "slide": "bm_cm",
@@ -1734,7 +1728,7 @@
    "slide": "bm_cm_calc",
    "tag": "bmcalc_src",
    "name": "bmcalc_src",
-   "text": "자료: 당사 추정(BM v5). 업체 수수료는 직거래 이탈 {leak|pct0}% 뺀 값. 고객 확보비 {cac_rate|pct0}%·거래 비용 {pay_rate_move|pct0}%·서버·AI {srv_rate|pct1}%와 AI가 맡는 일은 팀 가정, 회사 전체 비율을 이사 1건에 적용"
+   "text": "자료: 당사 추정(BM v5). 업체 수수료의 이용률·작업 대금·평균 수수료율 {avg_rate|pct1}%는 근거 없는 팀 추정(짐보관은 미확인). 고객 확보비 {cac_rate|pct0}%·거래 비용 {pay_rate_move|pct0}%·서버·AI {srv_rate|pct1}%와 AI가 맡는 일은 팀 가정, 회사 전체 비율을 이사 1건에 적용"
   },
   {
    "slide": "bm_cm_calc",
@@ -1746,13 +1740,13 @@
    "slide": "bm_cm_calc",
    "tag": "bmcalc_f_fee",
    "name": "bmcalc_f_fee",
-   "text": "업체가 냄 · 직거래 이탈 {leak|pct0}% 뺀 값"
+   "text": "입주청소·부분 시공·짐보관 업체가 냄 · 작업 대금의 평균 {avg_rate|pct1}%"
   },
   {
    "slide": "bm_cm_calc",
    "tag": "bmcalc_items_fee",
    "name": "bmcalc_items_fee",
-   "text": "입주청소 {fee_clean|man1}만 · 부분 시공 {fee_reno|man1}만"
+   "text": "입주청소 {fee_clean|man1}만 · 부분 시공 {fee_reno|man1}만 · 짐보관 {fee_stor|man1}만"
   },
   {
    "slide": "bm_cm_calc",
@@ -1920,19 +1914,71 @@
    "slide": "bm_move",
    "tag": "p28_rate",
    "name": "BM27_num_fee",
-   "text": "{rate_min|pct0}~{rate_max|pct0}%"
+   "text": "평균 {avg_rate|pct1}%"
   },
   {
    "slide": "bm_move",
    "tag": "p28_rate_items",
    "name": "BM27_num_feeshare",
-   "text": "입주청소 {rate_clean_a|pct0}% · 부분 시공 {rate_reno_a|pct0}%"
+   "text": "이사 1건 평균 {move_fee|man1}만 원(직거래 이탈 {leak|pct0}% 뺀 값)"
   },
   {
    "slide": "bm_move",
    "tag": "p28_cs",
    "name": "BM27_num_cs",
    "text": "{cs_price|man0}만 원"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_seg_reno",
+   "name": "CM_seg_reno",
+   "top": "st2",
+   "bottom": "st1",
+   "base": 300.0,
+   "k": 0.0017592592592592592
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_seg_stor",
+   "name": "CM_seg_stor",
+   "top": "st3",
+   "bottom": "st2",
+   "base": 300.0,
+   "k": 0.0017592592592592592
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_in_clean",
+   "name": "CM_in_clean",
+   "text": "입주청소 {fee_clean|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_in_clean",
+   "name": "CM_in_clean",
+   "value": "mid1",
+   "base": 300.0,
+   "k": 0.0017592592592592592,
+   "offset": -6
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_in_reno",
+   "name": "CM_in_reno",
+   "text": "부분 시공 {fee_reno|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_in_reno",
+   "name": "CM_in_reno",
+   "value": "mid2",
+   "base": 300.0,
+   "k": 0.0017592592592592592,
+   "offset": -6
   }
  ],
  "areas": [
