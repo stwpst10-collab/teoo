@@ -1926,7 +1926,7 @@
    "slide": "bm_move",
    "tag": "p28_rate_items",
    "name": "BM27_num_feeshare",
-   "text": "이사 1건 평균 {move_fee|man1}만 원(직거래 이탈 {leak|pct0}% 뺀 값)"
+   "text": "이사 1건 평균 {move_fee|man1}만 원"
   },
   {
    "slide": "bm_move",
@@ -2517,11 +2517,11 @@
   "p38_care_y5": 121,
   "p38_cac_label": 49,
   "p38_mgr_label": 55,
-  "lu_csprice": 40,
-  "lu_careprice": 41,
-  "lu_movefee": 45,
-  "lu_cspay": 46,
-  "lu_careshare": 47,
+  "lu_csprice": 33,
+  "lu_careprice": 52,
+  "lu_movefee": 38,
+  "lu_cspay": 39,
+  "lu_careshare": 53,
   "cm_src": 1,
   "cm_seg_clean": 3,
   "cm_tick_clean": 4,
@@ -2596,6 +2596,12 @@
   "p33_marker_y3": 61,
   "p28_rate": 5,
   "p28_rate_items": 7,
-  "p28_cs": 12
+  "p28_cs": 12,
+  "lu_comshare": 40,
+  "cm_seg_reno": 43,
+  "cm_seg_mv": 44,
+  "cm_in_clean": 45,
+  "cm_in_reno": 46,
+  "cm_in_mv": 47
  }
 }
