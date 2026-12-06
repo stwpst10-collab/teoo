@@ -17,6 +17,7 @@
   열려 있지 않으면 파일을 열어 고치고 저장한 뒤 그 사본만 닫는다.
 - 글자만 바꾼다: 기존 글과 새 글의 앞뒤 공통 부분을 남기고 가운데 바뀐 글자만 교체(서식 유지).
 - 그래프(33장 매출 면적)는 꼭짓점 위치만 옮기고, 라벨·점선은 꼭짓점과의 간격을 유지해 따라 움직인다.
+- 폭포 그래프(30장 이사 1건 공헌이익): kind "vbar"는 막대 위 끝·높이(base − k×값), kind "ypos"는 라벨·연결선 위 끝을 맞춘다.
 - 매핑 키 추가: JSON "values"에 엑셀 칸(또는 다른 값으로 계산하는 expr)을 넣고, "shapes"에 도형 태그와
   템플릿("{키|형식}")을 넣은 뒤, 덱 도형에 태그 NUM=<도형 키>를 단다(--tag 로 이름 기준 일괄 태그).
 - 숫자처럼 보이지만 BM이 아닌 글(시장 통계·리서치 인용)은 도형 태그 NUMSKIP=1 또는
@@ -87,6 +88,10 @@ def f_yak(v):           # – / 약 170 / 약 7천 / 약 2.2만
 
 def f_pct0(v):          # 0.283 → 28 (기호는 템플릿에)
     return v if isinstance(v, str) else _num(v * 100, 0)
+
+
+def f_pct1(v):          # 0.025 → 2.5 (기호는 템플릿에)
+    return v if isinstance(v, str) else _num(v * 100, 1)
 
 
 def f_growth(v):        # 10.80 → 1,080 / '–'
@@ -305,6 +310,26 @@ def run(cfg, vals, pres, apply, scan_all=False):
                     s.LockAspectRatio = 0
                     s.Width = want
                     changed.append((sl.SlideIndex, e['tag'], f'폭 {old_w:.1f}', f'폭 {want:.1f}'))
+        elif kind == 'vbar':   # 세로 막대(폭포 그래프): 위 끝 = base − k×top, 높이 = k×(top − bottom)
+            top_v = vals[e['top']]
+            bot_v = vals[e['bottom']] if e.get('bottom') else 0
+            want_t = e['base'] - e['k'] * top_v
+            want_h = max(1.0, e['k'] * (top_v - bot_v))
+            if abs(s.Top - want_t) > 0.6 or abs(s.Height - want_h) > 0.6:
+                diffs.append((sl.SlideIndex, e['tag'], f'위 {s.Top:.1f} 높이 {s.Height:.1f}',
+                              f'위 {want_t:.1f} 높이 {want_h:.1f}'))
+                if apply:
+                    s.LockAspectRatio = 0
+                    s.Top, s.Height = want_t, want_h
+                    changed.append((sl.SlideIndex, e['tag'], '세로 막대', f'위 {want_t:.1f} 높이 {want_h:.1f}'))
+        elif kind == 'ypos':   # 라벨·연결선: 위 끝 = base − k×value + offset
+            want_t = e['base'] - e['k'] * vals[e['value']] + e.get('offset', 0)
+            if abs(s.Top - want_t) > 0.6:
+                diffs.append((sl.SlideIndex, e['tag'], f'위 {s.Top:.1f}', f'위 {want_t:.1f}'))
+                if apply:
+                    old_t = s.Top
+                    s.Top = want_t
+                    changed.append((sl.SlideIndex, e['tag'], f'위 {old_t:.1f}', f'위 {want_t:.1f}'))
 
     for a in cfg.get('areas', []):
         sl = slides[a['slide']]

@@ -404,6 +404,70 @@
    "sheet": "한눈에 보기",
    "cell": "D8",
    "note": "케어 요금 중 우리 몫"
+  },
+  "cm_rate_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C47",
+   "note": "(참고) 이사 1건 남는 비율 1년 차"
+  },
+  "cm_rate_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G47",
+   "note": "(참고) 이사 1건 남는 비율 5년 차"
+  },
+  "mgr1_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C46",
+   "note": "(참고) 이사 1건 매니저 비용 1년 차"
+  },
+  "mgr1_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G46",
+   "note": "(참고) 이사 1건 매니저 비용 5년 차"
+  },
+  "pay_rate_move": {
+   "sheet": "한눈에 보기",
+   "cell": "C11",
+   "note": "이사 결제·운영 ÷ 이사 수수료"
+  },
+  "srv_rate": {
+   "sheet": "한눈에 보기",
+   "cell": "E11",
+   "note": "서버·AI 건당분 ÷ 영업수익"
+  },
+  "cac1": {
+   "expr": "move_rpm * cac_rate",
+   "note": "이사 1건 고객 확보비(47행과 같은 어림)"
+  },
+  "pay1": {
+   "expr": "move_rpm * pay_rate_move"
+  },
+  "srv1": {
+   "expr": "move_rpm * srv_rate"
+  },
+  "cm1_y1": {
+   "expr": "move_rpm * cm_rate_y1",
+   "note": "이사 1건 공헌이익 1년 차"
+  },
+  "cm1_y5": {
+   "expr": "move_rpm * cm_rate_y5",
+   "note": "이사 1건 공헌이익 5년 차"
+  },
+  "wf_l1": {
+   "expr": "move_rpm - cac1"
+  },
+  "wf_l2": {
+   "expr": "wf_l1 - pay1"
+  },
+  "wf_l3": {
+   "expr": "wf_l2 - mgr1_y5"
+  },
+  "wf_l4": {
+   "expr": "wf_l3 - srv1"
+  },
+  "cm_gap": {
+   "expr": "wf_l4 - cm1_y5",
+   "note": "0이어야 함(폭포 끝 = 47행 남는 비율)"
   }
  },
  "slides": {
@@ -411,13 +475,17 @@
    "slide_id": 282,
    "title": "BUSINESS MODEL · 이사(29장)"
   },
+  "bm_cm": {
+   "slide_id": 327,
+   "title": "BUSINESS MODEL · 이사 1건 공헌이익(30장)"
+  },
   "revenue_plan": {
    "slide_id": 288,
-   "title": "REVENUE PLAN(34장)"
+   "title": "REVENUE PLAN(35장)"
   },
   "pl5": {
    "slide_id": 293,
-   "title": "5개년 P&L(39장)"
+   "title": "5개년 P&L(40장)"
   },
   "lineup": {
    "slide_id": 326,
@@ -1204,6 +1272,282 @@
    "tag": "lu_careshare",
    "name": "LU_r4c4",
    "text": "케어 요금의 {care_share|pct0}%\r가구·가전 구매의 {com_rate|pct0}%"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_title",
+   "name": "CM_title",
+   "text": "이사 1건 {move_rpm|man1}만 원 중 {cm1_y5|man1}만 원이 남습니다"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_sub",
+   "name": "CM_sub",
+   "text": "광고비와 매니저 인건비까지 빼고 5년 차에 1건 매출의 {cm_rate_y5|pct0}%, 1년 차에도 {cm_rate_y1|pct0}%가 남습니다"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_src",
+   "name": "CM_src",
+   "text": "자료: 당사 추정(BM v5 '한눈에 보기'). 고객 확보비 {cac_rate|pct0}%와 AI가 맡는 매니저 일(1년 차 {ai_y1|pct0}%, 5년 차 {ai_y5|pct0}%)은 팀 가정, 회사 전체 비율을 이사 1건에 그대로 적용한 어림"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_bar_rev",
+   "name": "CM_bar_rev",
+   "top": "move_rpm",
+   "base": 284.0,
+   "k": 0.0010802469135802468
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_val_rev",
+   "name": "CM_val_rev",
+   "text": "{move_rpm|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_val_rev",
+   "name": "CM_val_rev",
+   "value": "move_rpm",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": -18
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_conn_rev",
+   "name": "CM_conn_rev",
+   "value": "move_rpm",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": 0
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_bar_cac",
+   "name": "CM_bar_cac",
+   "top": "move_rpm",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "bottom": "wf_l1"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_val_cac",
+   "name": "CM_val_cac",
+   "text": "−{cac1|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_val_cac",
+   "name": "CM_val_cac",
+   "value": "move_rpm",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": -18
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_sub_cac",
+   "name": "CM_sub_cac",
+   "text": "매출의 {cac_rate|pct0}%"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_conn_cac",
+   "name": "CM_conn_cac",
+   "value": "wf_l1",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": 0
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_bar_pay",
+   "name": "CM_bar_pay",
+   "top": "wf_l1",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "bottom": "wf_l2"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_val_pay",
+   "name": "CM_val_pay",
+   "text": "−{pay1|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_val_pay",
+   "name": "CM_val_pay",
+   "value": "wf_l1",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": -18
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_sub_pay",
+   "name": "CM_sub_pay",
+   "text": "결제·쿠폰 등 {pay_rate_move|pct0}%"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_conn_pay",
+   "name": "CM_conn_pay",
+   "value": "wf_l2",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": 0
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_bar_mgr",
+   "name": "CM_bar_mgr",
+   "top": "wf_l2",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "bottom": "wf_l3"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_val_mgr",
+   "name": "CM_val_mgr",
+   "text": "−{mgr1_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_val_mgr",
+   "name": "CM_val_mgr",
+   "value": "wf_l2",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": -18
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_sub_mgr",
+   "name": "CM_sub_mgr",
+   "text": "AI가 일 {ai_y5|pct0}% 맡음"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_conn_mgr",
+   "name": "CM_conn_mgr",
+   "value": "wf_l3",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": 0
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_bar_srv",
+   "name": "CM_bar_srv",
+   "top": "wf_l3",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "bottom": "wf_l4"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_val_srv",
+   "name": "CM_val_srv",
+   "text": "−{srv1|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_val_srv",
+   "name": "CM_val_srv",
+   "value": "wf_l3",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": -18
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_sub_srv",
+   "name": "CM_sub_srv",
+   "text": "매출의 {srv_rate|pct1}%"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_conn_srv",
+   "name": "CM_conn_srv",
+   "value": "wf_l4",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": 0
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "vbar",
+   "tag": "cm_bar_cm",
+   "name": "CM_bar_cm",
+   "top": "wf_l4",
+   "base": 284.0,
+   "k": 0.0010802469135802468
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_val_cm",
+   "name": "CM_val_cm",
+   "text": "{cm1_y5|man1}만"
+  },
+  {
+   "slide": "bm_cm",
+   "kind": "ypos",
+   "tag": "cm_val_cm",
+   "name": "CM_val_cm",
+   "value": "wf_l4",
+   "base": 284.0,
+   "k": 0.0010802469135802468,
+   "offset": -24
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_card_y5",
+   "name": "CM_card_num",
+   "text": "{cm1_y5|man1}만 원"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_card_y5rate",
+   "name": "CM_card_rate",
+   "text": "5년 차, 1건 매출의 {cm_rate_y5|pct0}%"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_card_y1",
+   "name": "CM_card_y1",
+   "text": "{cm1_y1|man1}만 원({cm_rate_y1|pct0}%)"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_card_note",
+   "name": "CM_card_note",
+   "text": "AI가 맡는 매니저 일 {ai_y1|pct0}% → {ai_y5|pct0}%\r1건 인건비 {mgr1_y1|man1}만 → {mgr1_y5|man1}만 원"
+  },
+  {
+   "slide": "bm_cm",
+   "tag": "cm_foot",
+   "name": "CM_foot_t",
+   "text": "이사가 연 {moves_y3|yak} 건이 되는 3년 차에 회사 전체 영업이익이 {op_y3|profit}로 돌아섭니다"
   }
  ],
  "areas": [
@@ -1447,163 +1791,163 @@
   },
   {
    "slide_id": 285,
-   "at": 30
-  },
-  {
-   "slide_id": 284,
    "at": 31
   },
   {
-   "slide_id": 286,
+   "slide_id": 284,
    "at": 32
   },
   {
-   "slide_id": 287,
+   "slide_id": 286,
    "at": 33
   },
   {
-   "slide_id": 289,
-   "at": 35
+   "slide_id": 287,
+   "at": 34
   },
   {
-   "slide_id": 290,
+   "slide_id": 289,
    "at": 36
   },
   {
-   "slide_id": 291,
+   "slide_id": 290,
    "at": 37
   },
   {
-   "slide_id": 292,
+   "slide_id": 291,
    "at": 38
   },
   {
-   "slide_id": 294,
-   "at": 40
+   "slide_id": 292,
+   "at": 39
   },
   {
-   "slide_id": 295,
+   "slide_id": 294,
    "at": 41
   },
   {
-   "slide_id": 296,
+   "slide_id": 295,
    "at": 42
   },
   {
-   "slide_id": 297,
+   "slide_id": 296,
    "at": 43
   },
   {
-   "slide_id": 298,
+   "slide_id": 297,
    "at": 44
   },
   {
-   "slide_id": 299,
+   "slide_id": 298,
    "at": 45
   },
   {
-   "slide_id": 300,
+   "slide_id": 299,
    "at": 46
   },
   {
-   "slide_id": 301,
+   "slide_id": 300,
    "at": 47
   },
   {
-   "slide_id": 302,
+   "slide_id": 301,
    "at": 48
   },
   {
-   "slide_id": 303,
+   "slide_id": 302,
    "at": 49
   },
   {
-   "slide_id": 304,
+   "slide_id": 303,
    "at": 50
   },
   {
-   "slide_id": 305,
+   "slide_id": 304,
    "at": 51
   },
   {
-   "slide_id": 306,
+   "slide_id": 305,
    "at": 52
   },
   {
-   "slide_id": 307,
+   "slide_id": 306,
    "at": 53
   },
   {
-   "slide_id": 308,
+   "slide_id": 307,
    "at": 54
   },
   {
-   "slide_id": 309,
+   "slide_id": 308,
    "at": 55
   },
   {
-   "slide_id": 310,
+   "slide_id": 309,
    "at": 56
   },
   {
-   "slide_id": 311,
+   "slide_id": 310,
    "at": 57
   },
   {
-   "slide_id": 312,
+   "slide_id": 311,
    "at": 58
   },
   {
-   "slide_id": 313,
+   "slide_id": 312,
    "at": 59
   },
   {
-   "slide_id": 314,
+   "slide_id": 313,
    "at": 60
   },
   {
-   "slide_id": 315,
+   "slide_id": 314,
    "at": 61
   },
   {
-   "slide_id": 316,
+   "slide_id": 315,
    "at": 62
   },
   {
-   "slide_id": 317,
+   "slide_id": 316,
    "at": 63
   },
   {
-   "slide_id": 318,
+   "slide_id": 317,
    "at": 64
   },
   {
-   "slide_id": 319,
+   "slide_id": 318,
    "at": 65
   },
   {
-   "slide_id": 320,
+   "slide_id": 319,
    "at": 66
   },
   {
-   "slide_id": 321,
+   "slide_id": 320,
    "at": 67
   },
   {
-   "slide_id": 322,
+   "slide_id": 321,
    "at": 68
   },
   {
-   "slide_id": 323,
+   "slide_id": 322,
    "at": 69
   },
   {
-   "slide_id": 324,
+   "slide_id": 323,
    "at": 70
   },
   {
-   "slide_id": 325,
+   "slide_id": 324,
    "at": 71
+  },
+  {
+   "slide_id": 325,
+   "at": 72
   }
  ]
 }
