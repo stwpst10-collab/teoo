@@ -1,0 +1,1565 @@
+{
+ "_about": "엑셀 BM(진실의 원천) ↔ IR 덱 숫자 매핑. 사용법은 sync_deck_numbers.py 머리 주석. 템플릿 {값 키|형식}, 형식은 sync_deck_numbers.py의 f_* 함수",
+ "excel": "산출물/ROOMOVE 3개년 BM 2026-12-03 v5.xlsx",
+ "deck": "산출물/ROOMOVE 팀 장표 2026-12-06 구글 1513.pptx",
+ "values": {
+  "moves_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C16"
+  },
+  "moves_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D16"
+  },
+  "moves_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E16"
+  },
+  "moves_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F16"
+  },
+  "moves_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G16"
+  },
+  "care_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C17"
+  },
+  "care_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D17"
+  },
+  "care_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E17"
+  },
+  "care_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F17"
+  },
+  "care_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G17"
+  },
+  "gmv_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C18"
+  },
+  "gmv_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D18"
+  },
+  "gmv_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E18"
+  },
+  "gmv_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F18"
+  },
+  "gmv_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G18"
+  },
+  "rev_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C22"
+  },
+  "rev_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D22"
+  },
+  "rev_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E22"
+  },
+  "rev_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F22"
+  },
+  "rev_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G22"
+  },
+  "rev_move_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C23"
+  },
+  "rev_move_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D23"
+  },
+  "rev_move_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E23"
+  },
+  "rev_move_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F23"
+  },
+  "rev_move_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G23"
+  },
+  "rev_com_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C24"
+  },
+  "rev_com_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D24"
+  },
+  "rev_com_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E24"
+  },
+  "rev_com_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F24"
+  },
+  "rev_com_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G24"
+  },
+  "rev_care_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C25"
+  },
+  "rev_care_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D25"
+  },
+  "rev_care_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E25"
+  },
+  "rev_care_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F25"
+  },
+  "rev_care_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G25"
+  },
+  "growth_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C26"
+  },
+  "growth_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D26"
+  },
+  "growth_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E26"
+  },
+  "growth_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F26"
+  },
+  "growth_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G26"
+  },
+  "opex_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C27"
+  },
+  "opex_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D27"
+  },
+  "opex_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E27"
+  },
+  "opex_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F27"
+  },
+  "opex_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G27"
+  },
+  "cac_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C28"
+  },
+  "cac_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D28"
+  },
+  "cac_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E28"
+  },
+  "cac_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F28"
+  },
+  "cac_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G28"
+  },
+  "mgr_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C29"
+  },
+  "mgr_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D29"
+  },
+  "mgr_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E29"
+  },
+  "mgr_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F29"
+  },
+  "mgr_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G29"
+  },
+  "hq_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C30"
+  },
+  "hq_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D30"
+  },
+  "hq_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E30"
+  },
+  "hq_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F30"
+  },
+  "hq_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G30"
+  },
+  "pay_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C31"
+  },
+  "pay_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D31"
+  },
+  "pay_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E31"
+  },
+  "pay_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F31"
+  },
+  "pay_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G31"
+  },
+  "server_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C32"
+  },
+  "server_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D32"
+  },
+  "server_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E32"
+  },
+  "server_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F32"
+  },
+  "server_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G32"
+  },
+  "etc_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C33"
+  },
+  "etc_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D33"
+  },
+  "etc_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E33"
+  },
+  "etc_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F33"
+  },
+  "etc_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G33"
+  },
+  "op_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C34"
+  },
+  "op_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D34"
+  },
+  "op_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E34"
+  },
+  "op_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F34"
+  },
+  "op_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G34"
+  },
+  "opm_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C35"
+  },
+  "opm_y2": {
+   "sheet": "한눈에 보기",
+   "cell": "D35"
+  },
+  "opm_y3": {
+   "sheet": "한눈에 보기",
+   "cell": "E35"
+  },
+  "opm_y4": {
+   "sheet": "한눈에 보기",
+   "cell": "F35"
+  },
+  "opm_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G35"
+  },
+  "nonmove_share_y5": {
+   "sheet": "간단 점검",
+   "cell": "G68"
+  },
+  "com_rate": {
+   "sheet": "한눈에 보기",
+   "cell": "D7"
+  },
+  "cac_rate": {
+   "sheet": "한눈에 보기",
+   "cell": "F11"
+  },
+  "ai_y1": {
+   "sheet": "한눈에 보기",
+   "cell": "C9"
+  },
+  "ai_y5": {
+   "sheet": "한눈에 보기",
+   "cell": "G9"
+  },
+  "move_rpm": {
+   "sheet": "한눈에 보기",
+   "cell": "C6"
+  },
+  "move_fee": {
+   "sheet": "계산",
+   "cell": "H48",
+   "note": "이사 1건 업체 연결 수수료(청소+부분 시공+에어컨), 3년 차E"
+  },
+  "move_cs": {
+   "sheet": "계산",
+   "cell": "H49",
+   "note": "이사 1건 매니저 이용료(결제 비율 × 시험가)"
+  },
+  "cs_price": {
+   "sheet": "가정",
+   "cell": "C35"
+  },
+  "cs_payrate": {
+   "sheet": "가정",
+   "cell": "C34"
+  },
+  "move_fee_share": {
+   "expr": "move_fee / move_rpm"
+  },
+  "move_cs_share": {
+   "expr": "move_cs / move_rpm"
+  },
+  "move_sum_gap": {
+   "expr": "move_rpm - move_fee - move_cs",
+   "note": "0이어야 함(엑셀 1건 금액 = 업체 연결 + 이용료)"
+  }
+ },
+ "slides": {
+  "bm_move": {
+   "slide_id": 282,
+   "title": "BUSINESS MODEL · 이사(28장)"
+  },
+  "revenue_plan": {
+   "slide_id": 288,
+   "title": "REVENUE PLAN(33장)"
+  },
+  "pl5": {
+   "slide_id": 293,
+   "title": "5개년 P&L(38장)"
+  }
+ },
+ "shapes": [
+  {
+   "slide": "bm_move",
+   "tag": "p28_fee",
+   "name": "BM27_num_fee",
+   "text": "{move_fee|man1}만 원"
+  },
+  {
+   "slide": "bm_move",
+   "tag": "p28_feeshare",
+   "name": "BM27_num_feeshare",
+   "text": "1건 매출의 {move_fee_share|pct0}%"
+  },
+  {
+   "slide": "bm_move",
+   "tag": "p28_cs",
+   "name": "BM27_num_cs",
+   "text": "{move_cs|man1}만 원"
+  },
+  {
+   "slide": "bm_move",
+   "tag": "p28_csshare",
+   "name": "BM27_num_csshare",
+   "text": "1건 매출의 {move_cs_share|pct0}%"
+  },
+  {
+   "slide": "bm_move",
+   "tag": "p28_total",
+   "name": "BM27_num_total",
+   "text": "{move_rpm|man1}만 원"
+  },
+  {
+   "slide": "bm_move",
+   "tag": "p28_csprice",
+   "name": "BM27_t13",
+   "text": "고객이 냄(시험가 {cs_price|man0}만 원)"
+  },
+  {
+   "slide": "bm_move",
+   "tag": "p28_cspay",
+   "name": "BM27_t15",
+   "text": "이사 1건당({cs_payrate|inv}명 중 1명 결제)"
+  },
+  {
+   "slide": "bm_move",
+   "kind": "bar",
+   "tag": "p28_feebar",
+   "name": "BM27_num_feebar",
+   "value": "move_fee_share",
+   "track_tag": "p28_feetrack",
+   "track_name": "BM27_r7"
+  },
+  {
+   "slide": "bm_move",
+   "kind": "bar",
+   "tag": "p28_csbar",
+   "name": "BM27_num_csbar",
+   "value": "move_cs_share",
+   "track_tag": "p28_cstrack",
+   "track_name": "BM27_r16"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_moves_y1",
+   "name": "Google Shape;1586;p150",
+   "text": "{moves_y1|man}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_care_y1",
+   "name": "Google Shape;1593;p150",
+   "text": "{care_y1|yak}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_gmv_y1",
+   "name": "Google Shape;1616;p150",
+   "text": "{gmv_y1|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_rev_y1",
+   "name": "Google Shape;1626;p150",
+   "text": "{rev_y1|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_moves_y2",
+   "name": "Google Shape;1587;p150",
+   "text": "{moves_y2|man}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_care_y2",
+   "name": "Google Shape;1594;p150",
+   "text": "{care_y2|yak}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_gmv_y2",
+   "name": "Google Shape;1617;p150",
+   "text": "{gmv_y2|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_rev_y2",
+   "name": "Google Shape;1627;p150",
+   "text": "{rev_y2|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_moves_y3",
+   "name": "Google Shape;1588;p150",
+   "text": "{moves_y3|man}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_care_y3",
+   "name": "Google Shape;1595;p150",
+   "text": "{care_y3|yak}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_gmv_y3",
+   "name": "Google Shape;1618;p150",
+   "text": "{gmv_y3|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_rev_y3",
+   "name": "Google Shape;1628;p150",
+   "text": "{rev_y3|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_moves_y4",
+   "name": "Google Shape;1589;p150",
+   "text": "{moves_y4|man}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_care_y4",
+   "name": "Google Shape;1596;p150",
+   "text": "{care_y4|yak}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_gmv_y4",
+   "name": "Google Shape;1619;p150",
+   "text": "{gmv_y4|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_rev_y4",
+   "name": "Google Shape;1629;p150",
+   "text": "{rev_y4|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_moves_y5",
+   "name": "Google Shape;1590;p150",
+   "text": "{moves_y5|man}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_care_y5",
+   "name": "Google Shape;1597;p150",
+   "text": "{care_y5|yak}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_gmv_y5",
+   "name": "Google Shape;1620;p150",
+   "text": "{gmv_y5|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_rev_y5",
+   "name": "Google Shape;1630;p150",
+   "text": "{rev_y5|eok}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_card1_kpi",
+   "name": "Google Shape;1602;p150",
+   "text": "이사 {moves_y1|cnt}건"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_card2_title",
+   "name": "Google Shape;1606;p150",
+   "text": "커머스·케어 구독 시작, {op_y3|turn}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_card2_kpi",
+   "name": "Google Shape;1607;p150",
+   "text": "이사 {moves_y3|man} 건\r케어 {care_y3|yak} 명"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_card2_list",
+   "name": "Google Shape;1608;p150",
+   "text": "✓  이사 기록으로 가구·가전 추천\r✓  에어컨 세척· 청소· 하자 보수 케어 구독\r✓  3년 차 영업이익 {op_y3|profit}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_card3_kpi",
+   "name": "Google Shape;1612;p150",
+   "text": "이사 {moves_y5|man} 건\r케어 {care_y5|yak} 명"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_card3_list",
+   "name": "Google Shape;1613;p150",
+   "text": "✓  커머스 거래액 {gmv_y5|eok} 원\r✓  매출의 {nonmove_share_y5|pct0}%를 이사 밖에서\r✓  5년 차 영업이익률 {opm_y5|pct0}%"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_note_profit",
+   "name": "Google Shape;1634;p150",
+   "text": "3년 차 · 영업이익 {op_y3|profit}"
+  },
+  {
+   "slide": "revenue_plan",
+   "tag": "p33_source",
+   "name": "Google Shape;1614;p150",
+   "text": "자료: 당사 추정(BM v5 5개년 규모화). 수수료만 매출. 커머스 거래액 = 커머스 수수료 ÷ 수수료율 {com_rate|pct0}%, 케어 구독 가구는 어림값"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_y1",
+   "name": "Google Shape;1716;p155",
+   "text": "{rev_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_y2",
+   "name": "Google Shape;1717;p155",
+   "text": "{rev_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_y3",
+   "name": "Google Shape;1718;p155",
+   "text": "{rev_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_y4",
+   "name": "Google Shape;1719;p155",
+   "text": "{rev_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_y5",
+   "name": "Google Shape;1720;p155",
+   "text": "{rev_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_move_y1",
+   "name": "Google Shape;1722;p155",
+   "text": "{rev_move_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_move_y2",
+   "name": "Google Shape;1723;p155",
+   "text": "{rev_move_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_move_y3",
+   "name": "Google Shape;1724;p155",
+   "text": "{rev_move_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_move_y4",
+   "name": "Google Shape;1725;p155",
+   "text": "{rev_move_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_move_y5",
+   "name": "Google Shape;1726;p155",
+   "text": "{rev_move_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_com_y1",
+   "name": "Google Shape;1728;p155",
+   "text": "{rev_com_y1|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_com_y2",
+   "name": "Google Shape;1729;p155",
+   "text": "{rev_com_y2|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_com_y3",
+   "name": "Google Shape;1730;p155",
+   "text": "{rev_com_y3|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_com_y4",
+   "name": "Google Shape;1731;p155",
+   "text": "{rev_com_y4|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_com_y5",
+   "name": "Google Shape;1732;p155",
+   "text": "{rev_com_y5|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_care_y1",
+   "name": "Google Shape;1734;p155",
+   "text": "{rev_care_y1|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_care_y2",
+   "name": "Google Shape;1735;p155",
+   "text": "{rev_care_y2|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_care_y3",
+   "name": "Google Shape;1736;p155",
+   "text": "{rev_care_y3|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_care_y4",
+   "name": "Google Shape;1737;p155",
+   "text": "{rev_care_y4|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_rev_care_y5",
+   "name": "Google Shape;1738;p155",
+   "text": "{rev_care_y5|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_growth_y1",
+   "name": "Google Shape;1740;p155",
+   "text": "{growth_y1|growth}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_growth_y2",
+   "name": "Google Shape;1741;p155",
+   "text": "{growth_y2|growth}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_growth_y3",
+   "name": "Google Shape;1742;p155",
+   "text": "{growth_y3|growth}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_growth_y4",
+   "name": "Google Shape;1743;p155",
+   "text": "{growth_y4|growth}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_growth_y5",
+   "name": "Google Shape;1744;p155",
+   "text": "{growth_y5|growth}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opex_y1",
+   "name": "Google Shape;1746;p155",
+   "text": "{opex_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opex_y2",
+   "name": "Google Shape;1747;p155",
+   "text": "{opex_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opex_y3",
+   "name": "Google Shape;1748;p155",
+   "text": "{opex_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opex_y4",
+   "name": "Google Shape;1749;p155",
+   "text": "{opex_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opex_y5",
+   "name": "Google Shape;1750;p155",
+   "text": "{opex_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_cac_y1",
+   "name": "Google Shape;1752;p155",
+   "text": "{cac_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_cac_y2",
+   "name": "Google Shape;1753;p155",
+   "text": "{cac_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_cac_y3",
+   "name": "Google Shape;1754;p155",
+   "text": "{cac_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_cac_y4",
+   "name": "Google Shape;1755;p155",
+   "text": "{cac_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_cac_y5",
+   "name": "Google Shape;1756;p155",
+   "text": "{cac_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_mgr_y1",
+   "name": "Google Shape;1758;p155",
+   "text": "{mgr_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_mgr_y2",
+   "name": "Google Shape;1759;p155",
+   "text": "{mgr_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_mgr_y3",
+   "name": "Google Shape;1760;p155",
+   "text": "{mgr_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_mgr_y4",
+   "name": "Google Shape;1761;p155",
+   "text": "{mgr_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_mgr_y5",
+   "name": "Google Shape;1762;p155",
+   "text": "{mgr_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_hq_y1",
+   "name": "Google Shape;1764;p155",
+   "text": "{hq_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_hq_y2",
+   "name": "Google Shape;1765;p155",
+   "text": "{hq_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_hq_y3",
+   "name": "Google Shape;1766;p155",
+   "text": "{hq_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_hq_y4",
+   "name": "Google Shape;1767;p155",
+   "text": "{hq_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_hq_y5",
+   "name": "Google Shape;1768;p155",
+   "text": "{hq_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_pay_y1",
+   "name": "Google Shape;1770;p155",
+   "text": "{pay_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_pay_y2",
+   "name": "Google Shape;1771;p155",
+   "text": "{pay_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_pay_y3",
+   "name": "Google Shape;1772;p155",
+   "text": "{pay_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_pay_y4",
+   "name": "Google Shape;1773;p155",
+   "text": "{pay_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_pay_y5",
+   "name": "Google Shape;1774;p155",
+   "text": "{pay_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_server_y1",
+   "name": "Google Shape;1776;p155",
+   "text": "{server_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_server_y2",
+   "name": "Google Shape;1777;p155",
+   "text": "{server_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_server_y3",
+   "name": "Google Shape;1778;p155",
+   "text": "{server_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_server_y4",
+   "name": "Google Shape;1779;p155",
+   "text": "{server_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_server_y5",
+   "name": "Google Shape;1780;p155",
+   "text": "{server_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_etc_y1",
+   "name": "Google Shape;1782;p155",
+   "text": "{etc_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_etc_y2",
+   "name": "Google Shape;1783;p155",
+   "text": "{etc_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_etc_y3",
+   "name": "Google Shape;1784;p155",
+   "text": "{etc_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_etc_y4",
+   "name": "Google Shape;1785;p155",
+   "text": "{etc_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_etc_y5",
+   "name": "Google Shape;1786;p155",
+   "text": "{etc_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_op_y1",
+   "name": "Google Shape;1788;p155",
+   "text": "{op_y1|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_op_y2",
+   "name": "Google Shape;1789;p155",
+   "text": "{op_y2|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_op_y3",
+   "name": "Google Shape;1790;p155",
+   "text": "{op_y3|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_op_y4",
+   "name": "Google Shape;1791;p155",
+   "text": "{op_y4|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_op_y5",
+   "name": "Google Shape;1792;p155",
+   "text": "{op_y5|f1}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opm_y1",
+   "name": "Google Shape;1794;p155",
+   "text": "{opm_y1|pct0}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opm_y2",
+   "name": "Google Shape;1795;p155",
+   "text": "{opm_y2|pct0}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opm_y3",
+   "name": "Google Shape;1796;p155",
+   "text": "{opm_y3|pct0}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opm_y4",
+   "name": "Google Shape;1797;p155",
+   "text": "{opm_y4|pct0}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_opm_y5",
+   "name": "Google Shape;1798;p155",
+   "text": "{opm_y5|pct0}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_moves_y1",
+   "name": "Google Shape;1807;p155",
+   "text": "{moves_y1|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_moves_y2",
+   "name": "Google Shape;1808;p155",
+   "text": "{moves_y2|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_moves_y3",
+   "name": "Google Shape;1809;p155",
+   "text": "{moves_y3|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_moves_y4",
+   "name": "Google Shape;1810;p155",
+   "text": "{moves_y4|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_moves_y5",
+   "name": "Google Shape;1811;p155",
+   "text": "{moves_y5|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_gmv_y1",
+   "name": "Google Shape;1813;p155",
+   "text": "{gmv_y1|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_gmv_y2",
+   "name": "Google Shape;1814;p155",
+   "text": "{gmv_y2|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_gmv_y3",
+   "name": "Google Shape;1815;p155",
+   "text": "{gmv_y3|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_gmv_y4",
+   "name": "Google Shape;1816;p155",
+   "text": "{gmv_y4|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_gmv_y5",
+   "name": "Google Shape;1817;p155",
+   "text": "{gmv_y5|f1dash}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_care_y1",
+   "name": "Google Shape;1819;p155",
+   "text": "{care_y1|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_care_y2",
+   "name": "Google Shape;1820;p155",
+   "text": "{care_y2|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_care_y3",
+   "name": "Google Shape;1821;p155",
+   "text": "{care_y3|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_care_y4",
+   "name": "Google Shape;1822;p155",
+   "text": "{care_y4|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_care_y5",
+   "name": "Google Shape;1823;p155",
+   "text": "{care_y5|cnt}"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_cac_label",
+   "name": "Google Shape;1751;p155",
+   "text": "고객 확보비 (영업수익의 {cac_rate|pct0}%)"
+  },
+  {
+   "slide": "pl5",
+   "tag": "p38_mgr_label",
+   "name": "Google Shape;1757;p155",
+   "text": "매니저 인건비 (이사·케어, AI 대체 {ai_y1|pct0}→{ai_y5|pct0}%)"
+  }
+ ],
+ "areas": [
+  {
+   "slide": "revenue_plan",
+   "note": "33장 5개년 매출 누적 면적. y = base − 누적 매출(억) × k. 꼭짓점 2~6번이 1~5년 차",
+   "base": 237.7,
+   "k": 1.028,
+   "x": [
+    128,
+    186,
+    244,
+    302,
+    358
+   ],
+   "series": [
+    {
+     "tag": "p33_area_move",
+     "name": "Google Shape;1624;p150",
+     "keys": [
+      "rev_move_y1",
+      "rev_move_y2",
+      "rev_move_y3",
+      "rev_move_y4",
+      "rev_move_y5"
+     ],
+     "nodes": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "tag": "p33_area_com",
+     "name": "Google Shape;1623;p150",
+     "keys": [
+      "rev_com_y1",
+      "rev_com_y2",
+      "rev_com_y3",
+      "rev_com_y4",
+      "rev_com_y5"
+     ],
+     "nodes": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "tag": "p33_area_care",
+     "name": "Google Shape;1622;p150",
+     "keys": [
+      "rev_care_y1",
+      "rev_care_y2",
+      "rev_care_y3",
+      "rev_care_y4",
+      "rev_care_y5"
+     ],
+     "nodes": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "follow": [
+    {
+     "tag": "p33_rev_y1",
+     "name": "Google Shape;1626;p150",
+     "series": "p33_area_care",
+     "i": 0,
+     "edge": "top",
+     "offset": -16.8
+    },
+    {
+     "tag": "p33_rev_y2",
+     "name": "Google Shape;1627;p150",
+     "series": "p33_area_care",
+     "i": 1,
+     "edge": "top",
+     "offset": -16.8
+    },
+    {
+     "tag": "p33_rev_y3",
+     "name": "Google Shape;1628;p150",
+     "series": "p33_area_care",
+     "i": 2,
+     "edge": "top",
+     "offset": -16.8
+    },
+    {
+     "tag": "p33_rev_y4",
+     "name": "Google Shape;1629;p150",
+     "series": "p33_area_care",
+     "i": 3,
+     "edge": "top",
+     "offset": -16.8
+    },
+    {
+     "tag": "p33_rev_y5",
+     "name": "Google Shape;1630;p150",
+     "series": "p33_area_care",
+     "i": 4,
+     "edge": "top",
+     "offset": -21.5
+    },
+    {
+     "tag": "p33_marker_y2",
+     "name": "Google Shape;1631;p150",
+     "series": "p33_area_care",
+     "i": 1,
+     "edge": "bottom",
+     "offset": -15.5
+    },
+    {
+     "tag": "p33_marker_y3",
+     "name": "Google Shape;1633;p150",
+     "series": "p33_area_care",
+     "i": 2,
+     "edge": "bottom",
+     "offset": -13.2
+    }
+   ]
+  }
+ ],
+ "non_bm_slides_about": "시장 통계·리서치 인용만 있는 장(2026-12-06 점검: BM 숫자 없음). 새 BM 숫자를 이런 장에 넣으면 여기서 빼고 매핑을 추가",
+ "non_bm_slides": [
+  {
+   "slide_id": 256,
+   "at": 1
+  },
+  {
+   "slide_id": 257,
+   "at": 2
+  },
+  {
+   "slide_id": 258,
+   "at": 3
+  },
+  {
+   "slide_id": 259,
+   "at": 4
+  },
+  {
+   "slide_id": 260,
+   "at": 5
+  },
+  {
+   "slide_id": 261,
+   "at": 6
+  },
+  {
+   "slide_id": 262,
+   "at": 7
+  },
+  {
+   "slide_id": 263,
+   "at": 8
+  },
+  {
+   "slide_id": 264,
+   "at": 9
+  },
+  {
+   "slide_id": 265,
+   "at": 10
+  },
+  {
+   "slide_id": 266,
+   "at": 11
+  },
+  {
+   "slide_id": 267,
+   "at": 12
+  },
+  {
+   "slide_id": 268,
+   "at": 13
+  },
+  {
+   "slide_id": 269,
+   "at": 14
+  },
+  {
+   "slide_id": 270,
+   "at": 15
+  },
+  {
+   "slide_id": 271,
+   "at": 16
+  },
+  {
+   "slide_id": 272,
+   "at": 17
+  },
+  {
+   "slide_id": 273,
+   "at": 18
+  },
+  {
+   "slide_id": 274,
+   "at": 19
+  },
+  {
+   "slide_id": 275,
+   "at": 20
+  },
+  {
+   "slide_id": 276,
+   "at": 21
+  },
+  {
+   "slide_id": 277,
+   "at": 22
+  },
+  {
+   "slide_id": 278,
+   "at": 23
+  },
+  {
+   "slide_id": 279,
+   "at": 24
+  },
+  {
+   "slide_id": 280,
+   "at": 25
+  },
+  {
+   "slide_id": 281,
+   "at": 26
+  },
+  {
+   "slide_id": 283,
+   "at": 27
+  },
+  {
+   "slide_id": 285,
+   "at": 29
+  },
+  {
+   "slide_id": 284,
+   "at": 30
+  },
+  {
+   "slide_id": 286,
+   "at": 31
+  },
+  {
+   "slide_id": 287,
+   "at": 32
+  },
+  {
+   "slide_id": 289,
+   "at": 34
+  },
+  {
+   "slide_id": 290,
+   "at": 35
+  },
+  {
+   "slide_id": 291,
+   "at": 36
+  },
+  {
+   "slide_id": 292,
+   "at": 37
+  },
+  {
+   "slide_id": 294,
+   "at": 39
+  },
+  {
+   "slide_id": 295,
+   "at": 40
+  },
+  {
+   "slide_id": 296,
+   "at": 41
+  },
+  {
+   "slide_id": 297,
+   "at": 42
+  },
+  {
+   "slide_id": 298,
+   "at": 43
+  },
+  {
+   "slide_id": 299,
+   "at": 44
+  },
+  {
+   "slide_id": 300,
+   "at": 45
+  },
+  {
+   "slide_id": 301,
+   "at": 46
+  },
+  {
+   "slide_id": 302,
+   "at": 47
+  },
+  {
+   "slide_id": 303,
+   "at": 48
+  },
+  {
+   "slide_id": 304,
+   "at": 49
+  },
+  {
+   "slide_id": 305,
+   "at": 50
+  },
+  {
+   "slide_id": 306,
+   "at": 51
+  },
+  {
+   "slide_id": 307,
+   "at": 52
+  },
+  {
+   "slide_id": 308,
+   "at": 53
+  },
+  {
+   "slide_id": 309,
+   "at": 54
+  },
+  {
+   "slide_id": 310,
+   "at": 55
+  },
+  {
+   "slide_id": 311,
+   "at": 56
+  },
+  {
+   "slide_id": 312,
+   "at": 57
+  },
+  {
+   "slide_id": 313,
+   "at": 58
+  },
+  {
+   "slide_id": 314,
+   "at": 59
+  },
+  {
+   "slide_id": 315,
+   "at": 60
+  },
+  {
+   "slide_id": 316,
+   "at": 61
+  },
+  {
+   "slide_id": 317,
+   "at": 62
+  },
+  {
+   "slide_id": 318,
+   "at": 63
+  },
+  {
+   "slide_id": 319,
+   "at": 64
+  },
+  {
+   "slide_id": 320,
+   "at": 65
+  },
+  {
+   "slide_id": 321,
+   "at": 66
+  },
+  {
+   "slide_id": 322,
+   "at": 67
+  },
+  {
+   "slide_id": 323,
+   "at": 68
+  },
+  {
+   "slide_id": 324,
+   "at": 69
+  },
+  {
+   "slide_id": 325,
+   "at": 70
+  }
+ ]
+}
