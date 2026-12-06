@@ -651,6 +651,11 @@
    "slide_id": 328,
    "title": "BUSINESS MODEL · 이사 1건 공헌이익(31장, 새로 만듦)",
    "match": "BUSINESS MODEL · 이사 1건 공헌이익"
+  },
+  "action_2027": {
+   "slide_id": 329,
+   "title": "ACTION PLAN · 2027(REVENUE PLAN 바로 뒤, 새로 만듦)",
+   "match": "ACTION PLAN · 2027"
   }
  },
  "shapes": [
@@ -2001,6 +2006,30 @@
    "base": 300.0,
    "k": 0.0015163,
    "offset": -6
+  },
+  {
+   "slide": "action_2027",
+   "tag": "ap_t0_c4",
+   "name": "ap_t0_c4",
+   "text": "✓ AI가 매니저 일 {ai_y1|pct0}% 덜기"
+  },
+  {
+   "slide": "action_2027",
+   "tag": "ap_t1_c2",
+   "name": "ap_t1_c2",
+   "text": "✓ 평균 수수료 {avg_rate|pct1}% 수락"
+  },
+  {
+   "slide": "action_2027",
+   "tag": "ap_t2_c2",
+   "name": "ap_t2_c2",
+   "text": "✓ 전환율, 이용료 결제율\r(4.9만·{cs_price|man0}만·14만 원 시험)"
+  },
+  {
+   "slide": "action_2027",
+   "tag": "ap_t2_c4",
+   "name": "ap_t2_c4",
+   "text": "✓ 연 이사 {moves_y1|cnt}건, 매출 {rev_y1|eok} 원"
   }
  ],
  "areas": [
