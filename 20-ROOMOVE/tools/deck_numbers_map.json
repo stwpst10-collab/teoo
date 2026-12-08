@@ -656,6 +656,11 @@
    "slide_id": 329,
    "title": "ACTION PLAN · 2027(REVENUE PLAN 바로 뒤, 새로 만듦)",
    "match": "ACTION PLAN · 2027"
+  },
+  "investor_cycle": {
+   "slide_id": 338,
+   "title": "BUSINESS MODEL · 투자자 설득 순환(여러 집의 기록 뒤 둘째 장, 새로 만듦 2026-12-09)",
+   "match": "따라 하기 어려운 기록"
   }
  },
  "shapes": [
@@ -2030,6 +2035,12 @@
    "tag": "ap_t2_c4",
    "name": "ap_t2_c4",
    "text": "✓ 연 이사 {moves_y1|cnt}건, 매출 {rev_y1|eok} 원"
+  },
+  {
+   "slide": "investor_cycle",
+   "tag": "ic_p1_d",
+   "name": "IC_p1_d",
+   "text": "이사 수수료 → 구매 수수료 → 월 구독\r5년 차 매출 {rev_y5|eok} 원 중 {nonmove_share_y5|pct0}%가 이사 밖"
   }
  ],
  "areas": [
@@ -2428,6 +2439,10 @@
   {
    "slide_id": 325,
    "at": 72
+  },
+  {
+   "slide_id": 337,
+   "at": 43
   }
  ],
  "order": {
